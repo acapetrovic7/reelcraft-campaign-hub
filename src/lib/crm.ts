@@ -97,7 +97,7 @@ export function useRows<T extends TableName>(table: T) {
     queryFn: async () => {
       const { data, error } = await supabase.from(table).select("*").order("created_at", { ascending: false });
       if (error) throw error;
-      return data as Row<T>[];
+      return data as unknown as Row<T>[];
     },
   });
 }
@@ -105,7 +105,7 @@ export function useRows<T extends TableName>(table: T) {
 export function useSave<T extends TableName>(table: T) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, values }: { id?: string; values: Record<string, unknown> }) => {
+    mutationFn: async ({ id, values }: { id?: string | undefined; values: Record<string, unknown> }) => {
       const q = id
         ? supabase.from(table).update(values as never).eq("id", id)
         : supabase.from(table).insert(values as never);
