@@ -1,0 +1,75 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ExternalLink, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/PageHeader";
+import { Board } from "@/components/Board";
+import { RecordDialog, useDialog } from "@/components/RecordDialog";
+import { creativeFields } from "@/lib/fields";
+import { CREATIVE_KINDS, CREATIVE_STATUSES, fmtDate, isOverdue, labelOf, useRows, useSave } from "@/lib/crm";
+
+export const Route = createFileRoute("/_authenticated/kreative")({
+  head: () => ({
+    meta: [
+      { title: "Kreative — AdDesk CRM" },
+      { name: "description", content: "Produkcija VSL reelova i static oglasa od ideje do winnera." },
+      { property: "og:title", content: "Kreative — AdDesk CRM" },
+      { property: "og:description", content: "Produkcija VSL reelova i static oglasa od ideje do winnera." },
+    ],
+  }),
+  component: Creatives,
+});
+
+function Creatives() {
+  const { data = [] } = useRows("creatives");
+  const clients = useRows("clients").data ?? [];
+  const save = useSave("creatives");
+  const dlg = useDialog();
+  const [client, setClient] = useState("");
+  const [kind, setKind] = useState("");
+  const items = data.filter((c) => (!client || c.client_id === client) && (!kind || c.kind === kind));
+
+  return (
+    <div>
+      <PageHeader
+        title="Kreative"
+        subtitle="VSL reelovi i static oglasi — od ideje do winnera."
+        action={<Button onClick={() => dlg.create({ client_id: client })}><Plus className="h-4 w-4" /> Nova kreativa</Button>}
+      />
+      <div className="mb-4 flex flex-wrap gap-2">
+        <select value={client} onChange={(e) => setClient(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+          <option value="">Svi klijenti</option>
+          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select value={kind} onChange={(e) => setKind(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+          <option value="">Svi tipovi</option>
+          {CREATIVE_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+        </select>
+      </div>
+      <Board
+        columns={CREATIVE_STATUSES}
+        items={items}
+        getColumn={(c) => c.status}
+        onMove={(c, status) => save.mutate({ id: c.id, values: { status } })}
+        renderCard={(c) => (
+          <button className="w-full text-left" onClick={() => dlg.edit(c)}>
+            <div className="font-medium">{c.title}</div>
+            <div className="mt-1 text-xs text-muted-foreground">{clients.find((x) => x.id === c.client_id)?.name ?? "—"}</div>
+            <div className="mt-2 flex items-center justify-between text-xs">
+              <span className="rounded-full bg-accent px-2 py-0.5">{labelOf(CREATIVE_KINDS, c.kind)}</span>
+              <span className="flex items-center gap-2">
+                {c.link && (
+                  <a href={c.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+                {c.due_date && <span className={isOverdue(c.due_date) ? "text-destructive" : "text-muted-foreground"}>{fmtDate(c.due_date)}</span>}
+              </span>
+            </div>
+          </button>
+        )}
+      />
+      <RecordDialog table="creatives" title="kreativa" fields={creativeFields} {...dlg} />
+    </div>
+  );
+}

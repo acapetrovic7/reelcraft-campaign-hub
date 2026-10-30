@@ -1,0 +1,138 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as unknown as SupabaseClient<any>;
+
+export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks";
+export type Row<T extends TableName> = Database["public"]["Tables"][T]["Row"];
+export type Insert<T extends TableName> = Database["public"]["Tables"][T]["Insert"];
+
+export type Option = { value: string; label: string };
+
+export const CLIENT_STAGES: Option[] = [
+  { value: "lead", label: "Novi lead" },
+  { value: "contacted", label: "Kontaktiran" },
+  { value: "call", label: "Zakazan poziv" },
+  { value: "proposal", label: "Poslata ponuda" },
+  { value: "active", label: "Aktivan klijent" },
+  { value: "paused", label: "Pauziran" },
+  { value: "lost", label: "Izgubljen" },
+];
+export const BUSINESS_TYPES: Option[] = [
+  { value: "ecommerce", label: "E-commerce" },
+  { value: "leadgen", label: "Lead gen" },
+  { value: "local", label: "Lokalni biznis" },
+  { value: "other", label: "Ostalo" },
+];
+export const CREATIVE_KINDS: Option[] = [
+  { value: "vsl", label: "VSL reel" },
+  { value: "static", label: "Static ad" },
+  { value: "ugc", label: "UGC" },
+  { value: "carousel", label: "Carousel" },
+];
+export const CREATIVE_STATUSES: Option[] = [
+  { value: "idea", label: "Ideja" },
+  { value: "script", label: "Scenario" },
+  { value: "shooting", label: "Snimanje" },
+  { value: "editing", label: "Montaža" },
+  { value: "review", label: "Na odobrenju" },
+  { value: "live", label: "Aktivna" },
+  { value: "winner", label: "Winner 🏆" },
+  { value: "killed", label: "Ugašena" },
+];
+export const CAMPAIGN_OBJECTIVES: Option[] = [
+  { value: "sales", label: "Prodaja" },
+  { value: "leads", label: "Leadovi" },
+  { value: "traffic", label: "Saobraćaj" },
+  { value: "awareness", label: "Prepoznatljivost" },
+];
+export const CAMPAIGN_STATUSES: Option[] = [
+  { value: "testing", label: "Testiranje" },
+  { value: "active", label: "Aktivna" },
+  { value: "scaling", label: "Skaliranje" },
+  { value: "paused", label: "Pauzirana" },
+  { value: "ended", label: "Završena" },
+];
+export const INVOICE_STATUSES: Option[] = [
+  { value: "draft", label: "Nacrt" },
+  { value: "unpaid", label: "Neplaćena" },
+  { value: "paid", label: "Plaćena" },
+];
+export const PRIORITIES: Option[] = [
+  { value: "low", label: "Nizak" },
+  { value: "normal", label: "Normalan" },
+  { value: "high", label: "Hitno" },
+];
+
+export const labelOf = (opts: Option[], v: string | null | undefined) =>
+  opts.find((o) => o.value === v)?.label ?? v ?? "—";
+
+export const eur = (n: number | null | undefined) =>
+  new Intl.NumberFormat("sr-RS", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(
+    Number(n ?? 0),
+  );
+
+export const fmtDate = (d: string | null | undefined) =>
+  d ? new Date(d).toLocaleDateString("sr-RS", { day: "numeric", month: "short" }) : "—";
+
+export function campaignMetrics(c: Pick<Row<"campaigns">, "spend" | "revenue" | "leads" | "purchases">) {
+  const spend = Number(c.spend);
+  return {
+    roas: spend > 0 ? Number(c.revenue) / spend : null,
+    cpl: c.leads > 0 ? spend / c.leads : null,
+    cpa: c.purchases > 0 ? spend / c.purchases : null,
+  };
+}
+
+export function isOverdue(due: string | null | undefined, today = new Date()) {
+  if (!due) return false;
+  const t = new Date(today);
+  t.setHours(0, 0, 0, 0);
+  return new Date(due) < t;
+}
+
+export function useRows<T extends TableName>(table: T) {
+  return useQuery({
+    queryKey: [table],
+    queryFn: async () => {
+      const { data, error } = await db.from(table).select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as unknown as Row<T>[];
+    },
+  });
+}
+
+export function useSave<T extends TableName>(table: T) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, values }: { id?: string | undefined; values: Record<string, unknown> }) => {
+      const q = id
+        ? db.from(table).update(values as never).eq("id", id)
+        : db.from(table).insert(values as never);
+      const { error } = await q;
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [table] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function useRemove(table: TableName) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await db.from(table).delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: [table] });
+      toast.success("Obrisano");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
