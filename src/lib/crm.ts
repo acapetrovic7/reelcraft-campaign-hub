@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const db = supabase as unknown as SupabaseClient<any>;
 
 export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks";
 export type Row<T extends TableName> = Database["public"]["Tables"][T]["Row"];
@@ -95,7 +98,7 @@ export function useRows<T extends TableName>(table: T) {
   return useQuery({
     queryKey: [table],
     queryFn: async () => {
-      const { data, error } = await supabase.from(table).select("*").order("created_at", { ascending: false });
+      const { data, error } = await db.from(table).select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return data as unknown as Row<T>[];
     },
@@ -107,8 +110,8 @@ export function useSave<T extends TableName>(table: T) {
   return useMutation({
     mutationFn: async ({ id, values }: { id?: string | undefined; values: Record<string, unknown> }) => {
       const q = id
-        ? supabase.from(table).update(values as never).eq("id", id)
-        : supabase.from(table).insert(values as never);
+        ? db.from(table).update(values as never).eq("id", id)
+        : db.from(table).insert(values as never);
       const { error } = await q;
       if (error) throw error;
     },
@@ -123,7 +126,7 @@ export function useRemove(table: TableName) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from(table).delete().eq("id", id);
+      const { error } = await db.from(table).delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

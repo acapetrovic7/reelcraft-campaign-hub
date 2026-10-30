@@ -22,7 +22,7 @@ type Props = {
   fields: Field[];
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  initial?: Record<string, unknown> & { id?: string };
+  initial?: (Record<string, unknown> & { id?: string | undefined }) | undefined;
 };
 
 export function RecordDialog({ table, title, fields, open, onOpenChange, initial }: Props) {
