@@ -12,7 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedFaktureRouteImport } from './routes/_authenticated/fakture'
+import { Route as AuthenticatedKampanjeRouteImport } from './routes/_authenticated/kampanje'
+import { Route as AuthenticatedKlijentiRouteImport } from './routes/_authenticated/klijenti'
+import { Route as AuthenticatedKreativeRouteImport } from './routes/_authenticated/kreative'
 import { Route as AuthenticatedPregledRouteImport } from './routes/_authenticated/pregled'
+import { Route as AuthenticatedZadaciRouteImport } from './routes/_authenticated/zadaci'
+import { Route as AuthenticatedKlijentiIdRouteImport } from './routes/_authenticated/klijenti_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +34,112 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedFaktureRoute = AuthenticatedFaktureRouteImport.update({
+  id: '/fakture',
+  path: '/fakture',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKampanjeRoute = AuthenticatedKampanjeRouteImport.update({
+  id: '/kampanje',
+  path: '/kampanje',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKlijentiRoute = AuthenticatedKlijentiRouteImport.update({
+  id: '/klijenti',
+  path: '/klijenti',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKreativeRoute = AuthenticatedKreativeRouteImport.update({
+  id: '/kreative',
+  path: '/kreative',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPregledRoute = AuthenticatedPregledRouteImport.update({
   id: '/pregled',
   path: '/pregled',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedZadaciRoute = AuthenticatedZadaciRouteImport.update({
+  id: '/zadaci',
+  path: '/zadaci',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKlijentiIdRoute = AuthenticatedKlijentiIdRouteImport.update({
+  id: '/klijenti_/$id',
+  path: '/klijenti/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/fakture': typeof AuthenticatedFaktureRoute
+  '/kampanje': typeof AuthenticatedKampanjeRoute
+  '/klijenti': typeof AuthenticatedKlijentiRoute
+  '/kreative': typeof AuthenticatedKreativeRoute
   '/pregled': typeof AuthenticatedPregledRoute
+  '/zadaci': typeof AuthenticatedZadaciRoute
+  '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/fakture': typeof AuthenticatedFaktureRoute
+  '/kampanje': typeof AuthenticatedKampanjeRoute
+  '/klijenti': typeof AuthenticatedKlijentiRoute
+  '/kreative': typeof AuthenticatedKreativeRoute
   '/pregled': typeof AuthenticatedPregledRoute
+  '/zadaci': typeof AuthenticatedZadaciRoute
+  '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/fakture': typeof AuthenticatedFaktureRoute
+  '/_authenticated/kampanje': typeof AuthenticatedKampanjeRoute
+  '/_authenticated/klijenti': typeof AuthenticatedKlijentiRoute
+  '/_authenticated/kreative': typeof AuthenticatedKreativeRoute
   '/_authenticated/pregled': typeof AuthenticatedPregledRoute
+  '/_authenticated/zadaci': typeof AuthenticatedZadaciRoute
+  '/_authenticated/klijenti_/$id': typeof AuthenticatedKlijentiIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/pregled'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/fakture'
+    | '/kampanje'
+    | '/klijenti'
+    | '/kreative'
+    | '/pregled'
+    | '/zadaci'
+    | '/klijenti/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/pregled'
-  id: '__root__' | '/' | '/_authenticated' | '/auth' | '/_authenticated/pregled'
+  to:
+    | '/'
+    | '/auth'
+    | '/fakture'
+    | '/kampanje'
+    | '/klijenti'
+    | '/kreative'
+    | '/pregled'
+    | '/zadaci'
+    | '/klijenti/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/fakture'
+    | '/_authenticated/kampanje'
+    | '/_authenticated/klijenti'
+    | '/_authenticated/kreative'
+    | '/_authenticated/pregled'
+    | '/_authenticated/zadaci'
+    | '/_authenticated/klijenti_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -88,6 +171,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/fakture': {
+      id: '/_authenticated/fakture'
+      path: '/fakture'
+      fullPath: '/fakture'
+      preLoaderRoute: typeof AuthenticatedFaktureRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/kampanje': {
+      id: '/_authenticated/kampanje'
+      path: '/kampanje'
+      fullPath: '/kampanje'
+      preLoaderRoute: typeof AuthenticatedKampanjeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/klijenti': {
+      id: '/_authenticated/klijenti'
+      path: '/klijenti'
+      fullPath: '/klijenti'
+      preLoaderRoute: typeof AuthenticatedKlijentiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/kreative': {
+      id: '/_authenticated/kreative'
+      path: '/kreative'
+      fullPath: '/kreative'
+      preLoaderRoute: typeof AuthenticatedKreativeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pregled': {
       id: '/_authenticated/pregled'
       path: '/pregled'
@@ -95,15 +206,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPregledRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/zadaci': {
+      id: '/_authenticated/zadaci'
+      path: '/zadaci'
+      fullPath: '/zadaci'
+      preLoaderRoute: typeof AuthenticatedZadaciRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/klijenti_/$id': {
+      id: '/_authenticated/klijenti_/$id'
+      path: '/klijenti/$id'
+      fullPath: '/klijenti/$id'
+      preLoaderRoute: typeof AuthenticatedKlijentiIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedFaktureRoute: typeof AuthenticatedFaktureRoute
+  AuthenticatedKampanjeRoute: typeof AuthenticatedKampanjeRoute
+  AuthenticatedKlijentiRoute: typeof AuthenticatedKlijentiRoute
+  AuthenticatedKreativeRoute: typeof AuthenticatedKreativeRoute
   AuthenticatedPregledRoute: typeof AuthenticatedPregledRoute
+  AuthenticatedZadaciRoute: typeof AuthenticatedZadaciRoute
+  AuthenticatedKlijentiIdRoute: typeof AuthenticatedKlijentiIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedFaktureRoute: AuthenticatedFaktureRoute,
+  AuthenticatedKampanjeRoute: AuthenticatedKampanjeRoute,
+  AuthenticatedKlijentiRoute: AuthenticatedKlijentiRoute,
+  AuthenticatedKreativeRoute: AuthenticatedKreativeRoute,
   AuthenticatedPregledRoute: AuthenticatedPregledRoute,
+  AuthenticatedZadaciRoute: AuthenticatedZadaciRoute,
+  AuthenticatedKlijentiIdRoute: AuthenticatedKlijentiIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
