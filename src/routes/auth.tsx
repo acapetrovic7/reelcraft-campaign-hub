@@ -31,7 +31,7 @@ function AuthPage() {
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       navigate({ to: "/pregled" });
     } else {
       const { error } = await supabase.auth.signUp({
@@ -40,7 +40,7 @@ function AuthPage() {
         options: { emailRedirectTo: window.location.origin },
       });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       toast.success("Proveri email i potvrdi nalog, pa se prijavi.");
       setMode("in");
     }
