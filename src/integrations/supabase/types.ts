@@ -14,7 +14,236 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      campaigns: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          id: string
+          leads: number
+          name: string
+          notes: string | null
+          objective: string
+          purchases: number
+          revenue: number
+          spend: number
+          start_date: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          id?: string
+          leads?: number
+          name: string
+          notes?: string | null
+          objective?: string
+          purchases?: number
+          revenue?: number
+          spend?: number
+          start_date?: string | null
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          id?: string
+          leads?: number
+          name?: string
+          notes?: string | null
+          objective?: string
+          purchases?: number
+          revenue?: number
+          spend?: number
+          start_date?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clients: {
+        Row: {
+          business_type: string
+          contact_name: string | null
+          created_at: string
+          email: string | null
+          id: string
+          monthly_fee: number
+          name: string
+          notes: string | null
+          phone: string | null
+          source: string | null
+          stage: string
+          user_id: string
+        }
+        Insert: {
+          business_type?: string
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          monthly_fee?: number
+          name: string
+          notes?: string | null
+          phone?: string | null
+          source?: string | null
+          stage?: string
+          user_id?: string
+        }
+        Update: {
+          business_type?: string
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          monthly_fee?: number
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          source?: string | null
+          stage?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      creatives: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          due_date: string | null
+          hook: string | null
+          id: string
+          kind: string
+          link: string | null
+          status: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          due_date?: string | null
+          hook?: string | null
+          id?: string
+          kind?: string
+          link?: string | null
+          status?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          due_date?: string | null
+          hook?: string | null
+          id?: string
+          kind?: string
+          link?: string | null
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creatives_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          amount: number
+          client_id: string | null
+          created_at: string
+          description: string
+          due_date: string | null
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          client_id?: string | null
+          created_at?: string
+          description: string
+          due_date?: string | null
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          client_id?: string | null
+          created_at?: string
+          description?: string
+          due_date?: string | null
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          done: boolean
+          due_date: string | null
+          id: string
+          priority: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          done?: boolean
+          due_date?: string | null
+          id?: string
+          priority?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          done?: boolean
+          due_date?: string | null
+          id?: string
+          priority?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
