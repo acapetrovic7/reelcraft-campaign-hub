@@ -10,6 +10,8 @@ import { Aperture } from "lucide-react";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Prijava — AdDesk CRM" },
       { name: "description", content: "Prijava u AdDesk, CRM za Meta Ads agenciju." },
       { property: "og:title", content: "Prijava — AdDesk CRM" },

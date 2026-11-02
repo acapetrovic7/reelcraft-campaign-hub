@@ -10,6 +10,8 @@ import { INVOICE_STATUSES, eur, fmtDate, isOverdue, labelOf, useRemove, useRows,
 export const Route = createFileRoute("/_authenticated/fakture")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Fakture — AdDesk CRM" },
       { name: "description", content: "Praćenje faktura, retainera i plaćanja klijenata." },
       { property: "og:title", content: "Fakture — AdDesk CRM" },
@@ -41,7 +43,7 @@ function Invoices() {
     <div>
       <PageHeader
         title="Fakture"
-        subtitle="Klikni na red za izmenu ili označi kao plaćeno."
+        subtitle="Retaineri i naplata."
         action={
           <div className="flex gap-2">
             <Button variant="secondary" onClick={billRetainers}>Fakturiši retainere za ovaj mesec</Button>
@@ -49,7 +51,7 @@ function Invoices() {
           </div>
         }
       />
-      <div className="mb-6 grid grid-cols-3 gap-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat label="Neplaćeno" value={eur(sum("unpaid"))} />
         <Stat label="Kasni" value={eur(overdue.reduce((a, i) => a + Number(i.amount), 0))} hint={`${overdue.length} faktura`} />
         <Stat label="Naplaćeno" value={eur(sum("paid"))} />

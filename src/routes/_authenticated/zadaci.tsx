@@ -12,6 +12,8 @@ import { PRIORITIES, fmtDate, isOverdue, labelOf, useRemove, useRows, useSave } 
 export const Route = createFileRoute("/_authenticated/zadaci")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Zadaci — AdDesk CRM" },
       { name: "description", content: "Lista zadataka agencije po klijentu i roku." },
       { property: "og:title", content: "Zadaci — AdDesk CRM" },
@@ -35,7 +37,7 @@ function Tasks() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Zadaci" subtitle="Brzo dodaj zadatak ili klikni za detalje." />
+      <PageHeader title="Zadaci" subtitle="Dnevne aktivnosti i rokovi." />
       <form
         className="mb-4 flex gap-2"
         onSubmit={(e) => {
@@ -54,7 +56,7 @@ function Tasks() {
       <div className="divide-y rounded-xl border bg-card">
         {list.length === 0 && <p className="p-6 text-sm text-muted-foreground">Nema zadataka.</p>}
         {list.map((t) => (
-          <div key={t.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+          <div key={t.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
             <Checkbox checked={t.done} onCheckedChange={(v) => save.mutate({ id: t.id, values: { done: !!v } })} />
             <button onClick={() => dlg.edit(t)} className={`flex-1 text-left ${t.done ? "text-muted-foreground line-through" : ""}`}>
               {t.title}

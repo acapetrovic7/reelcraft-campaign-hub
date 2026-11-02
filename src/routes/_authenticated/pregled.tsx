@@ -10,6 +10,8 @@ import { taskFields } from "@/lib/fields";
 export const Route = createFileRoute("/_authenticated/pregled")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Pregled — AdDesk CRM" },
       { name: "description", content: "Pregled agencije: prihod, kampanje, kreative i zadaci." },
       { property: "og:title", content: "Pregled — AdDesk CRM" },

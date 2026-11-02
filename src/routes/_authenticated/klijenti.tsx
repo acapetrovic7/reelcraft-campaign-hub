@@ -10,6 +10,8 @@ import { BUSINESS_TYPES, CLIENT_STAGES, eur, labelOf, useRows, useSave } from "@
 export const Route = createFileRoute("/_authenticated/klijenti")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Klijenti — AdDesk CRM" },
       { name: "description", content: "Prodajni pipeline i lista klijenata agencije." },
       { property: "og:title", content: "Klijenti — AdDesk CRM" },
@@ -27,7 +29,7 @@ function Clients() {
     <div>
       <PageHeader
         title="Klijenti"
-        subtitle="Prevuci karticu da promeniš fazu. Klikni na ime za detalje."
+        subtitle="Klijenti i prodajne prilike."
         action={
           <Button onClick={() => dlg.create()}>
             <Plus className="h-4 w-4" /> Novi klijent
