@@ -12,6 +12,8 @@ import {
 export const Route = createFileRoute("/_authenticated/klijenti_/$id")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Klijent — AdDesk CRM" },
       { name: "description", content: "Detalji klijenta: kreative, kampanje, fakture i zadaci." },
       { property: "og:title", content: "Klijent — AdDesk CRM" },
@@ -111,7 +113,7 @@ function ClientDetail() {
 
 function Section({ title, onAdd, children }: { title: string; onAdd: () => void; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border bg-card p-5">
+    <section className="dashboard-section">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
         <button onClick={onAdd} className="text-sm text-primary">+ Dodaj</button>

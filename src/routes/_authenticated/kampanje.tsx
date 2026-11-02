@@ -10,6 +10,8 @@ import { CAMPAIGN_OBJECTIVES, CAMPAIGN_STATUSES, campaignMetrics, eur, labelOf, 
 export const Route = createFileRoute("/_authenticated/kampanje")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Kampanje — AdDesk CRM" },
       { name: "description", content: "Meta Ads kampanje sa ROAS, CPL i CPA po klijentu." },
       { property: "og:title", content: "Kampanje — AdDesk CRM" },
@@ -28,7 +30,7 @@ function Campaigns() {
     <div>
       <PageHeader
         title="Kampanje"
-        subtitle="Unesi potrošnju i rezultate — ROAS, CPL i CPA se računaju sami."
+        subtitle="Meta Ads rezultati po klijentu."
         action={<Button onClick={() => dlg.create()}><Plus className="h-4 w-4" /> Nova kampanja</Button>}
       />
       <DataTable

@@ -2,10 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader, Stat } from "@/components/PageHeader";
 import { campaignMetrics, eur, fmtDate, isOverdue, labelOf, CREATIVE_STATUSES, useRows, useSave } from "@/lib/crm";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
+import { ArrowUpRight, Plus, Clapperboard, CheckSquare, Megaphone } from "lucide-react";
+import { RecordDialog, useDialog } from "@/components/RecordDialog";
+import { taskFields } from "@/lib/fields";
 
 export const Route = createFileRoute("/_authenticated/pregled")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Pregled — AdDesk CRM" },
       { name: "description", content: "Pregled agencije: prihod, kampanje, kreative i zadaci." },
       { property: "og:title", content: "Pregled — AdDesk CRM" },
@@ -22,6 +28,7 @@ function Dashboard() {
   const invoices = useRows("invoices").data ?? [];
   const tasks = useRows("tasks").data ?? [];
   const saveTask = useSave("tasks");
+  const taskDialog = useDialog();
 
   const active = clients.filter((c) => c.stage === "active");
   const mrr = active.reduce((s, c) => s + Number(c.monthly_fee), 0);
@@ -37,7 +44,7 @@ function Dashboard() {
 
   return (
     <div>
-      <PageHeader title="Pregled" subtitle="Stanje agencije u jednom pogledu." />
+      <PageHeader title="Pregled agencije" subtitle="Klijenti, produkcija i rezultati." action={<Button variant="default" onClick={() => taskDialog.create()}><Plus /> Novi zadatak</Button>} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Mesečni prihod (MRR)" value={eur(mrr)} hint={`${active.length} aktivnih klijenata`} />
         <Stat label="Pipeline" value={pipeline.length} hint="potencijalnih klijenata" />
@@ -46,17 +53,17 @@ function Dashboard() {
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border bg-card p-5">
+        <section className="dashboard-section">
           <div className="mb-4 flex justify-between">
-            <h2 className="font-semibold">Zadaci</h2>
-            <Link to="/zadaci" className="text-sm text-primary">Svi →</Link>
+            <h2 className="flex items-center gap-2 text-sm font-medium"><CheckSquare className="h-4 w-4 text-primary" />Dnevne aktivnosti <span className="text-muted-foreground">{openTasks.length}</span></h2>
+            <Link to="/zadaci" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Svi zadaci <ArrowUpRight className="h-3 w-3" /></Link>
           </div>
-          {openTasks.length === 0 && <p className="text-sm text-muted-foreground">Nema otvorenih zadataka 🎉</p>}
+          {openTasks.length === 0 && <p className="py-8 text-sm text-muted-foreground">Nema otvorenih zadataka.</p>}
           <ul className="space-y-2">
             {openTasks.slice(0, 7).map((t) => (
-              <li key={t.id} className="flex items-center gap-3 text-sm">
+              <li key={t.id} className="dashboard-row text-sm">
                 <Checkbox onCheckedChange={() => saveTask.mutate({ id: t.id, values: { done: true } })} />
-                <span className="flex-1">{t.title}</span>
+                <span className="min-w-0 flex-1 break-words">{t.title}</span>
                 {clientName(t.client_id) && <span className="text-xs text-muted-foreground">{clientName(t.client_id)}</span>}
                 <span className={isOverdue(t.due_date) ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
                   {fmtDate(t.due_date)}
@@ -66,15 +73,15 @@ function Dashboard() {
           </ul>
         </section>
 
-        <section className="rounded-xl border bg-card p-5">
+        <section className="dashboard-section">
           <div className="mb-4 flex justify-between">
-            <h2 className="font-semibold">Kreative u produkciji</h2>
-            <Link to="/kreative" className="text-sm text-primary">Sve →</Link>
+            <h2 className="flex items-center gap-2 text-sm font-medium"><Clapperboard className="h-4 w-4 text-success" />Kreative u produkciji <span className="text-muted-foreground">{inProd.length}</span></h2>
+            <Link to="/kreative" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Sve kreative <ArrowUpRight className="h-3 w-3" /></Link>
           </div>
-          {inProd.length === 0 && <p className="text-sm text-muted-foreground">Nema kreativa u izradi.</p>}
+          {inProd.length === 0 && <p className="py-8 text-sm text-muted-foreground">Nema kreativa u izradi.</p>}
           <ul className="space-y-2">
             {inProd.slice(0, 7).map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 text-sm">
+              <li key={c.id} className="dashboard-row justify-between text-sm">
                 <span>{c.title}</span>
                 <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{labelOf(CREATIVE_STATUSES, c.status)}</span>
               </li>
@@ -82,17 +89,17 @@ function Dashboard() {
           </ul>
         </section>
 
-        <section className="rounded-xl border bg-card p-5 lg:col-span-2">
+        <section className="dashboard-section lg:col-span-2">
           <div className="mb-4 flex justify-between">
-            <h2 className="font-semibold">Aktivne kampanje</h2>
-            <Link to="/kampanje" className="text-sm text-primary">Sve →</Link>
+            <h2 className="flex items-center gap-2 text-sm font-medium"><Megaphone className="h-4 w-4 text-warning" />Aktivne kampanje <span className="text-muted-foreground">{live.length}</span></h2>
+            <Link to="/kampanje" className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Sve kampanje <ArrowUpRight className="h-3 w-3" /></Link>
           </div>
-          {live.length === 0 && <p className="text-sm text-muted-foreground">Nema aktivnih kampanja.</p>}
+          {live.length === 0 && <p className="py-8 text-sm text-muted-foreground">Nema aktivnih kampanja.</p>}
           <div className="grid gap-3 md:grid-cols-3">
             {live.slice(0, 6).map((c) => {
               const m = campaignMetrics(c);
               return (
-                <div key={c.id} className="rounded-lg border p-4">
+                <div key={c.id} className="rounded-lg border bg-card p-4">
                   <div className="text-sm font-medium">{c.name}</div>
                   <div className="text-xs text-muted-foreground">{clientName(c.client_id) ?? "—"}</div>
                   <div className="mt-3 flex gap-4 text-sm">
@@ -106,6 +113,7 @@ function Dashboard() {
           </div>
         </section>
       </div>
+      <RecordDialog table="tasks" title="zadatak" fields={taskFields} {...taskDialog} />
     </div>
   );
 }

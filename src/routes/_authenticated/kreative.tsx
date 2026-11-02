@@ -11,6 +11,8 @@ import { CREATIVE_KINDS, CREATIVE_STATUSES, fmtDate, isOverdue, labelOf, useRows
 export const Route = createFileRoute("/_authenticated/kreative")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Kreative — AdDesk CRM" },
       { name: "description", content: "Produkcija VSL reelova i static oglasa od ideje do winnera." },
       { property: "og:title", content: "Kreative — AdDesk CRM" },

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export type Col<T> = { label: string; cell: (r: T) => ReactNode; right?: boolean };
 
@@ -19,7 +20,7 @@ export function DataTable<T extends { id: string }>({
   if (rows.length === 0)
     return <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{empty}</div>;
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto rounded-lg border bg-card">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -36,7 +37,7 @@ export function DataTable<T extends { id: string }>({
                 <td key={c.label} className={`px-4 py-3 ${c.right ? "text-right tabular-nums" : ""}`}>{c.cell(r)}</td>
               ))}
               <td className="px-2 text-right">
-                <button
+                <Button variant="ghost" size="icon"
                   aria-label="Obriši"
                   className="p-2 text-muted-foreground hover:text-destructive"
                   onClick={(e) => {
@@ -45,7 +46,7 @@ export function DataTable<T extends { id: string }>({
                   }}
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               </td>
             </tr>
           ))}
