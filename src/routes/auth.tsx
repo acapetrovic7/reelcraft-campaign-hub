@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Aperture } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -48,9 +49,9 @@ function AuthPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-xl border bg-card p-8 glow">
+      <div className="w-full max-w-sm rounded-lg border bg-card p-8">
         <div className="mb-6 flex items-center gap-2">
-          <div className="h-7 w-7 rounded-md bg-primary" />
+          <Aperture className="h-8 w-8 text-primary" />
           <span className="font-display text-xl font-bold">AdDesk</span>
         </div>
         <h1 className="text-2xl font-bold">{mode === "in" ? "Dobrodošao nazad" : "Napravi nalog"}</h1>
@@ -68,12 +69,12 @@ function AuthPage() {
             {mode === "in" ? "Prijavi se" : "Registruj se"}
           </Button>
         </form>
-        <button
+        <Button variant="ghost"
           className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-foreground"
           onClick={() => setMode(mode === "in" ? "up" : "in")}
         >
           {mode === "in" ? "Nemaš nalog? Registruj se" : "Već imaš nalog? Prijavi se"}
-        </button>
+        </Button>
       </div>
     </div>
   );

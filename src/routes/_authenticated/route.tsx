@@ -1,6 +1,8 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, Users, Clapperboard, Megaphone, Receipt, CheckSquare, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, Clapperboard, Megaphone, Receipt, CheckSquare, LogOut, Aperture, ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { useRows } from "@/lib/crm";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -22,39 +24,44 @@ const NAV = [
 
 function Shell() {
   const navigate = useNavigate();
+  const clients = useRows("clients").data ?? [];
+  const tasks = useRows("tasks").data ?? [];
+  const counts: Record<string, number> = { "/klijenti": clients.length, "/zadaci": tasks.filter((t) => !t.done).length };
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-60 md:border-b-0 md:border-r">
-        <div className="flex items-center gap-2 px-5 py-5">
-          <div className="h-7 w-7 rounded-md bg-primary glow" />
-          <span className="font-display text-lg font-bold">AdDesk</span>
-        </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:pb-0">
+      <aside className="z-10 flex shrink-0 flex-col border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-60 md:border-b-0 md:border-r">
+        <Link to="/pregled" className="flex items-center gap-3 border-b px-5 py-6">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-input bg-secondary"><Aperture className="h-6 w-6 text-primary" /></div>
+          <div><span className="font-display text-lg font-bold">AdDesk</span><p className="mt-0.5 text-xs text-muted-foreground">Meta Ads agencija</p></div>
+        </Link>
+        <div className="hidden px-6 pb-3 pt-7 text-xs text-muted-foreground md:block">RADNI PROSTOR</div>
+        <nav aria-label="Glavna navigacija" className="flex gap-1 overflow-x-auto px-3 py-3 md:flex-col md:py-0">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
-              className="flex shrink-0 items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              activeProps={{ className: "bg-sidebar-accent !text-primary font-medium" }}
+              className="flex shrink-0 items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              activeProps={{ className: "glass-nav-active border-border text-foreground font-medium" }}
             >
               <Icon className="h-4 w-4" />
               {label}
+              {counts[to] !== undefined && <span className="ml-auto hidden rounded-md bg-secondary px-1.5 text-xs tabular-nums md:block">{counts[to]}</span>}
             </Link>
           ))}
         </nav>
-        <button
-          onClick={async () => {
-            await supabase.auth.signOut();
-            navigate({ to: "/auth" });
-          }}
-          className="hidden items-center gap-3 px-6 py-4 text-sm text-muted-foreground hover:text-foreground md:absolute md:bottom-2 md:flex"
-        >
-          <LogOut className="h-4 w-4" /> Odjava
-        </button>
+        <div className="mt-auto hidden border-t p-4 md:block">
+          <div className="mb-4 flex items-center gap-3 px-2"><span className="flex h-8 w-8 items-center justify-center rounded-full border bg-secondary text-sm font-medium">A</span><div><p className="text-sm">Moj radni prostor</p><p className="mt-1 text-xs text-muted-foreground">AdDesk · Agencija</p></div></div>
+          <Button variant="ghost" className="w-full justify-start text-muted-foreground" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}><LogOut /> Odjava</Button>
+        </div>
       </aside>
-      <main className="flex-1 px-4 py-6 md:px-10 md:py-10">
-        <Outlet />
-      </main>
+      <div className="min-w-0 flex-1">
+        <header className="glass-bar flex h-16 items-center justify-between gap-3 px-4 md:px-8">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Aperture className="h-4 w-4" /><span>Radni prostor</span><ChevronRight className="h-3 w-3" /><span className="text-foreground">Agencija</span></div>
+          <span className="hidden text-xs text-muted-foreground md:block">Klijenti. Kreative. Rezultati.</span>
+          <Button variant="ghost" size="icon" aria-label="Odjava" className="md:hidden" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}><LogOut /></Button>
+        </header>
+        <main className="workspace-content px-4 py-7 md:px-8 md:py-8"><Outlet /></main>
+      </div>
     </div>
   );
 }
