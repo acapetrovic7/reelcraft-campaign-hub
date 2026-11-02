@@ -2,13 +2,13 @@
   "source": "https://github.com/kargulstudio/sales-crm",
   "purpose": "Adapt visual template to existing AdDesk, not replace its production data",
   "capabilities": [
-    {"capability":"design system","source":"app/globals.css, CLAUDE.md","outcome":"adapt","status":"in_progress","next_action":"Apply compact dark tokens with Liquid Glass materials"},
+    {"capability":"design system","source":"app/globals.css, CLAUDE.md","outcome":"compact dark tokens adapted with Liquid Glass materials","status":"verified","next_action":null},
     {"capability":"source conventions","source":"CONVENTIONS.md","outcome":"missing upstream","status":"blocked","next_action":"Use available CLAUDE.md and global design tokens; referenced file not in repository"},
-    {"capability":"code and routes","source":"Next.js template","outcome":"adapt to existing TanStack app","status":"in_progress","next_action":"Preserve all existing agency pages"},
-    {"capability":"schema, records, auth identities, authorization","source":"existing AdDesk Cloud","outcome":"retain unchanged","status":"retained","next_action":"Verify signed-in flow"},
+    {"capability":"code and routes","source":"Next.js template","outcome":"adapted visual system to existing TanStack app; preserved agency pages","status":"verified","next_action":null},
+    {"capability":"schema, records, auth identities, authorization","source":"existing AdDesk Cloud","outcome":"retained unchanged; signed-in create/read/delete verified","status":"retained","next_action":null},
     {"capability":"uploaded files and providers","source":"template inspection","outcome":"no production providers detected","status":"not_applicable","next_action":null},
     {"capability":"public endpoints, callbacks, webhooks, schedules, secrets","source":"template inspection","outcome":"no production integrations detected","status":"not_applicable","next_action":null},
     {"capability":"cutover","source":"existing published app","outcome":"preview only until publish","status":"pending","next_action":"User publishes changes when ready"},
-    {"capability":"verification","source":"existing CRM","outcome":"desktop, mobile and signed-in checks","status":"pending","next_action":"Run tests and browser checks"}
+    {"capability":"verification","source":"existing CRM","outcome":"five tests passed; signed-in dashboard and all six main pages loaded; task create/read/delete passed; desktop and mobile checked without overflow or runtime errors","status":"verified","next_action":null}
   ]
 }
