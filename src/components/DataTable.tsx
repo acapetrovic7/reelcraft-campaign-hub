@@ -23,7 +23,7 @@ export function DataTable<T extends { id: string }>({
     <div className="overflow-x-auto rounded-lg border bg-card">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b text-left text-xs uppercase tracking-wider text-muted-foreground">
+          <tr className="border-b bg-secondary/50 text-left text-xs text-muted-foreground">
             {cols.map((c) => (
               <th key={c.label} className={`px-4 py-3 font-medium ${c.right ? "text-right" : ""}`}>{c.label}</th>
             ))}
