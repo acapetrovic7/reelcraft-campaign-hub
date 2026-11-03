@@ -10,4 +10,4 @@
 <!-- LOVABLE:END -->
 - CRM data: browser client + RLS own-rows policies; generic RecordDialog/field configs in src/lib/fields.ts drive all forms.
 - Adapt external visual templates into the existing TanStack routes and Cloud data layer, never replace the runtime or production data for a presentation change.
-- Shared glass materials are semantic global CSS tokens; WorkspaceBackground supplies a single decorative image beneath the app so surfaces remain consistent and readable.
+- Shared glass materials and light workspace wash are semantic global CSS tokens; WorkspaceBackground supplies the existing image underneath a tint so surfaces remain consistent and theme changes require no new media.
