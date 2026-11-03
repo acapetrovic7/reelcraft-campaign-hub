@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Plus, Clapperboard, CheckSquare, Megaphone } from "lucide-react";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { taskFields } from "@/lib/fields";
+import { RevenueChart } from "@/components/RevenueChart";
 
 export const Route = createFileRoute("/_authenticated/pregled")({
   head: () => ({
@@ -52,6 +53,7 @@ function Dashboard() {
         <Stat label="ROAS aktivnih kampanja" value={roas} hint={`${eur(spend)} potrošeno`} />
       </div>
 
+      <RevenueChart invoices={invoices} />
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="dashboard-section">
           <div className="mb-4 flex justify-between">

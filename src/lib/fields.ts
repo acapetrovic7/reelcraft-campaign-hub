@@ -51,6 +51,7 @@ export const invoiceFields: Field[] = [
   { name: "amount", label: "Iznos (€)", type: "number", half: true },
   { name: "status", label: "Status", type: "select", options: INVOICE_STATUSES, half: true },
   { name: "due_date", label: "Rok plaćanja", type: "date", half: true },
+  { name: "paid_date", label: "Datum naplate", type: "date", half: true },
 ];
 
 export const taskFields: Field[] = [
@@ -58,4 +59,19 @@ export const taskFields: Field[] = [
   { name: "client_id", label: "Klijent", type: "client" },
   { name: "priority", label: "Prioritet", type: "select", options: PRIORITIES, half: true },
   { name: "due_date", label: "Rok", type: "date", half: true },
+];
+
+export const eventFields: Field[] = [
+  { name: "title", label: "Naziv događaja", required: true },
+  { name: "kind", label: "Vrsta", type: "select", options: [
+    { value: "meeting", label: "Sastanak" },
+    { value: "shoot", label: "Snimanje" },
+    { value: "other", label: "Ostalo" },
+  ], half: true },
+  { name: "event_date", label: "Datum", type: "date", required: true, half: true },
+  { name: "start_time", label: "Početak", type: "time", required: true, half: true },
+  { name: "end_time", label: "Završetak", type: "time", required: true, half: true },
+  { name: "client_id", label: "Klijent / lead", type: "client" },
+  { name: "location", label: "Lokacija / link poziva" },
+  { name: "notes", label: "Beleške", type: "textarea" },
 ];

@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      calendar_events: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          end_time: string
+          event_date: string
+          id: string
+          kind: string
+          location: string | null
+          notes: string | null
+          start_time: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          end_time?: string
+          event_date: string
+          id?: string
+          kind?: string
+          location?: string | null
+          notes?: string | null
+          start_time?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          end_time?: string
+          event_date?: string
+          id?: string
+          kind?: string
+          location?: string | null
+          notes?: string | null
+          start_time?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaigns: {
         Row: {
           client_id: string | null
@@ -170,6 +220,7 @@ export type Database = {
           description: string
           due_date: string | null
           id: string
+          paid_date: string | null
           status: string
           user_id: string
         }
@@ -180,6 +231,7 @@ export type Database = {
           description: string
           due_date?: string | null
           id?: string
+          paid_date?: string | null
           status?: string
           user_id?: string
         }
@@ -190,6 +242,7 @@ export type Database = {
           description?: string
           due_date?: string | null
           id?: string
+          paid_date?: string | null
           status?: string
           user_id?: string
         }

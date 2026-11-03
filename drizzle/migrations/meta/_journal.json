@@ -8,6 +8,13 @@
       "when": 1793350386832,
       "tag": "0000_crm_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793708956228,
+      "tag": "0001_agency_calendar_payment_dates",
+      "breakpoints": true
     }
   ]
 }

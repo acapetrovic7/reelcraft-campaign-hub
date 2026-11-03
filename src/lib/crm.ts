@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as unknown as SupabaseClient<any>;
 
-export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks";
+export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks" | "calendar_events";
 export type Row<T extends TableName> = Database["public"]["Tables"][T]["Row"];
 export type Insert<T extends TableName> = Database["public"]["Tables"][T]["Insert"];
 
