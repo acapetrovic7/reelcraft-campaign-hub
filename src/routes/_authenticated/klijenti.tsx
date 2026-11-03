@@ -2,10 +2,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
-import { Board } from "@/components/Board";
+import { DataTable } from "@/components/DataTable";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import { isExistingClient } from "@/lib/agency";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { clientFields } from "@/lib/fields";
-import { BUSINESS_TYPES, CLIENT_STAGES, eur, labelOf, useRows, useSave } from "@/lib/crm";
+import { BUSINESS_TYPES, CLIENT_STAGES, eur, labelOf, useRows, useRemove } from "@/lib/crm";
 
 export const Route = createFileRoute("/_authenticated/klijenti")({
   head: () => ({
@@ -13,9 +16,9 @@ export const Route = createFileRoute("/_authenticated/klijenti")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Klijenti — AdDesk CRM" },
-      { name: "description", content: "Prodajni pipeline i lista klijenata agencije." },
+      { name: "description", content: "Aktivni i pauzirani klijenti agencije, kontakti i retaineri." },
       { property: "og:title", content: "Klijenti — AdDesk CRM" },
-      { property: "og:description", content: "Prodajni pipeline i lista klijenata agencije." },
+      { property: "og:description", content: "Aktivni i pauzirani klijenti agencije, kontakti i retaineri." },
     ],
   }),
   component: Clients,
@@ -23,36 +26,28 @@ export const Route = createFileRoute("/_authenticated/klijenti")({
 
 function Clients() {
   const { data = [] } = useRows("clients");
-  const save = useSave("clients");
+  const remove = useRemove("clients");
+  const [search, setSearch] = useState("");
   const dlg = useDialog();
   return (
     <div>
       <PageHeader
         title="Klijenti"
-        subtitle="Klijenti i prodajne prilike."
+        subtitle="Aktivni i pauzirani klijenti."
         action={
-          <Button onClick={() => dlg.create()}>
+          <Button onClick={() => dlg.create({ stage: "active" })}>
             <Plus className="h-4 w-4" /> Novi klijent
           </Button>
         }
       />
-      <Board
-        columns={CLIENT_STAGES}
-        items={data}
-        getColumn={(c) => c.stage}
-        onMove={(c, stage) => save.mutate({ id: c.id, values: { stage } })}
-        renderCard={(c) => (
-          <>
-            <Link to="/klijenti/$id" params={{ id: c.id }} className="font-medium hover:text-primary">
-              {c.name}
-            </Link>
-            <div className="mt-1 flex justify-between text-xs text-muted-foreground">
-              <span>{labelOf(BUSINESS_TYPES, c.business_type)}</span>
-              {Number(c.monthly_fee) > 0 && <span>{eur(c.monthly_fee)}/mes</span>}
-            </div>
-          </>
-        )}
-      />
+      <Input aria-label="Pretraži klijente" placeholder="Pretraži klijente…" className="mb-4 max-w-sm" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <DataTable rows={data.filter((c) => isExistingClient(c.stage) && `${c.name} ${c.contact_name ?? ""}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()))} onEdit={dlg.edit} onDelete={(c) => remove.mutate(c.id)} empty="Nema klijenata za ovaj prikaz." cols={[
+        { label: "Klijent", cell: (c) => <Link to="/klijenti/$id" params={{ id: c.id }} onClick={(e) => e.stopPropagation()} className="font-medium hover:text-primary">{c.name}</Link> },
+        { label: "Kontakt", cell: (c) => c.contact_name ?? "—" },
+        { label: "Tip", cell: (c) => labelOf(BUSINESS_TYPES, c.business_type) },
+        { label: "Status", cell: (c) => labelOf(CLIENT_STAGES, c.stage) },
+        { label: "Retainer", right: true, cell: (c) => eur(c.monthly_fee) },
+      ]} />
       <RecordDialog table="clients" title="klijent" fields={clientFields} {...dlg} />
     </div>
   );

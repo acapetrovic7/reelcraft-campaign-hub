@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Stat } from "@/components/PageHeader";
+import { isExistingClient } from "@/lib/agency";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { campaignFields, clientFields, creativeFields, invoiceFields, taskFields } from "@/lib/fields";
 import {
@@ -42,8 +43,8 @@ function ClientDetail() {
 
   return (
     <div>
-      <Link to="/klijenti" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Klijenti
+      <Link to={isExistingClient(client.stage) ? "/klijenti" : "/leadovi"} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> {isExistingClient(client.stage) ? "Klijenti" : "Leadovi"}
       </Link>
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
