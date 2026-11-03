@@ -3,9 +3,9 @@ import { ArrowUpRight } from "lucide-react";
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
-    <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-medium">{title}</h1>
+        <h1 className="text-base font-medium">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       <div className="flex max-w-full flex-wrap gap-2 [&>div]:flex-wrap">{action}</div>
