@@ -10,7 +10,7 @@ import { useRows, useSave, type Option, type TableName } from "@/lib/crm";
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "number" | "date" | "textarea" | "select" | "client";
+  type?: "text" | "number" | "date" | "time" | "textarea" | "select" | "client";
   options?: Option[];
   required?: boolean;
   half?: boolean;
@@ -50,7 +50,15 @@ export function RecordDialog({ table, title, fields, open, onOpenChange, initial
       if (f.type === "number") out[f.name] = v === "" || v == null ? 0 : Number(v);
       else out[f.name] = v === "" ? null : v;
     }
-    await save.mutateAsync({ id: initial?.id, values: out });
+    if (table === "calendar_events" && String(out.end_time) <= String(out.start_time)) {
+      toast.error("Završetak mora biti posle početka.");
+      return;
+    }
+    try {
+      await save.mutateAsync({ id: initial?.id, values: out });
+    } catch {
+      return;
+    }
     toast.success("Sačuvano");
     onOpenChange(false);
   };
