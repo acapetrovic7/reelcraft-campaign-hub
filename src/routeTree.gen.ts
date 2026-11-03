@@ -16,6 +16,7 @@ import { Route as AuthenticatedFaktureRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedKampanjeRouteImport } from './routes/_authenticated/kampanje'
 import { Route as AuthenticatedKlijentiRouteImport } from './routes/_authenticated/klijenti'
 import { Route as AuthenticatedKreativeRouteImport } from './routes/_authenticated/kreative'
+import { Route as AuthenticatedLeadoviRouteImport } from './routes/_authenticated/leadovi'
 import { Route as AuthenticatedPregledRouteImport } from './routes/_authenticated/pregled'
 import { Route as AuthenticatedZadaciRouteImport } from './routes/_authenticated/zadaci'
 import { Route as AuthenticatedKlijentiIdRouteImport } from './routes/_authenticated/klijenti_.$id'
@@ -54,6 +55,11 @@ const AuthenticatedKreativeRoute = AuthenticatedKreativeRouteImport.update({
   path: '/kreative',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLeadoviRoute = AuthenticatedLeadoviRouteImport.update({
+  id: '/leadovi',
+  path: '/leadovi',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPregledRoute = AuthenticatedPregledRouteImport.update({
   id: '/pregled',
   path: '/pregled',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/kampanje': typeof AuthenticatedKampanjeRoute
   '/klijenti': typeof AuthenticatedKlijentiRoute
   '/kreative': typeof AuthenticatedKreativeRoute
+  '/leadovi': typeof AuthenticatedLeadoviRoute
   '/pregled': typeof AuthenticatedPregledRoute
   '/zadaci': typeof AuthenticatedZadaciRoute
   '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/kampanje': typeof AuthenticatedKampanjeRoute
   '/klijenti': typeof AuthenticatedKlijentiRoute
   '/kreative': typeof AuthenticatedKreativeRoute
+  '/leadovi': typeof AuthenticatedLeadoviRoute
   '/pregled': typeof AuthenticatedPregledRoute
   '/zadaci': typeof AuthenticatedZadaciRoute
   '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/_authenticated/kampanje': typeof AuthenticatedKampanjeRoute
   '/_authenticated/klijenti': typeof AuthenticatedKlijentiRoute
   '/_authenticated/kreative': typeof AuthenticatedKreativeRoute
+  '/_authenticated/leadovi': typeof AuthenticatedLeadoviRoute
   '/_authenticated/pregled': typeof AuthenticatedPregledRoute
   '/_authenticated/zadaci': typeof AuthenticatedZadaciRoute
   '/_authenticated/klijenti_/$id': typeof AuthenticatedKlijentiIdRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/kampanje'
     | '/klijenti'
     | '/kreative'
+    | '/leadovi'
     | '/pregled'
     | '/zadaci'
     | '/klijenti/$id'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
     | '/kampanje'
     | '/klijenti'
     | '/kreative'
+    | '/leadovi'
     | '/pregled'
     | '/zadaci'
     | '/klijenti/$id'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '/_authenticated/kampanje'
     | '/_authenticated/klijenti'
     | '/_authenticated/kreative'
+    | '/_authenticated/leadovi'
     | '/_authenticated/pregled'
     | '/_authenticated/zadaci'
     | '/_authenticated/klijenti_/$id'
@@ -199,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKreativeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/leadovi': {
+      id: '/_authenticated/leadovi'
+      path: '/leadovi'
+      fullPath: '/leadovi'
+      preLoaderRoute: typeof AuthenticatedLeadoviRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pregled': {
       id: '/_authenticated/pregled'
       path: '/pregled'
@@ -228,6 +247,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKampanjeRoute: typeof AuthenticatedKampanjeRoute
   AuthenticatedKlijentiRoute: typeof AuthenticatedKlijentiRoute
   AuthenticatedKreativeRoute: typeof AuthenticatedKreativeRoute
+  AuthenticatedLeadoviRoute: typeof AuthenticatedLeadoviRoute
   AuthenticatedPregledRoute: typeof AuthenticatedPregledRoute
   AuthenticatedZadaciRoute: typeof AuthenticatedZadaciRoute
   AuthenticatedKlijentiIdRoute: typeof AuthenticatedKlijentiIdRoute
@@ -238,6 +258,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKampanjeRoute: AuthenticatedKampanjeRoute,
   AuthenticatedKlijentiRoute: AuthenticatedKlijentiRoute,
   AuthenticatedKreativeRoute: AuthenticatedKreativeRoute,
+  AuthenticatedLeadoviRoute: AuthenticatedLeadoviRoute,
   AuthenticatedPregledRoute: AuthenticatedPregledRoute,
   AuthenticatedZadaciRoute: AuthenticatedZadaciRoute,
   AuthenticatedKlijentiIdRoute: AuthenticatedKlijentiIdRoute,
