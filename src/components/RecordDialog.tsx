@@ -10,7 +10,7 @@ import { useRows, useSave, type Option, type TableName } from "@/lib/crm";
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "number" | "date" | "time" | "textarea" | "select" | "client";
+  type?: "text" | "number" | "date" | "time" | "textarea" | "select" | "client" | "campaign";
   options?: Option[];
   required?: boolean;
   half?: boolean;
@@ -28,6 +28,7 @@ type Props = {
 export function RecordDialog({ table, title, fields, open, onOpenChange, initial }: Props) {
   const save = useSave(table);
   const clients = useRows("clients");
+  const campaigns = useRows("campaigns");
   const [values, setValues] = useState<Record<string, unknown>>({});
 
   useEffect(() => {
@@ -54,6 +55,11 @@ export function RecordDialog({ table, title, fields, open, onOpenChange, initial
       toast.error("Završetak mora biti posle početka.");
       return;
     }
+    if ((table === "campaigns" || table === "invoices") && !initial?.id && !out["client_id"]) { toast.error("Izaberite klijenta."); return; }
+    if (table === "invoices" && out["status"] === "paid" && !out["paid_date"]) { toast.error("Unesite datum naplate."); return; }
+    if (table === "creatives" && out["result_status"] === "winner" && !String(out["winner_reason"] ?? "").trim()) { toast.error("Unesite razlog za Winner."); return; }
+    if (table === "campaign_reports" && String(out["period_from"]) > String(out["period_to"])) { toast.error("Početak perioda mora biti pre završetka."); return; }
+    if (table === "tasks") out["done"] = out["status"] === "done";
     try {
       await save.mutateAsync({ id: initial?.id, values: out });
     } catch {
@@ -75,20 +81,21 @@ export function RecordDialog({ table, title, fields, open, onOpenChange, initial
             const val = (values[f.name] ?? "") as string;
             if (f.type === "textarea")
               input = <Textarea id={f.name} value={val} onChange={(e) => set(f.name, e.target.value)} rows={3} />;
-            else if (f.type === "select" || f.type === "client") {
+            else if (f.type === "select" || f.type === "client" || f.type === "campaign") {
               const opts =
                 f.type === "client"
-                  ? (clients.data ?? []).map((c) => ({ value: c.id, label: c.name }))
+                  ? (clients.data ?? []).filter((c) => !c.archived || c.id === val).map((c) => ({ value: c.id, label: c.name }))
+                  : f.type === "campaign" ? (campaigns.data ?? []).filter((c) => !values["client_id"] || c.client_id === values["client_id"]).map((c) => ({ value: c.id, label: c.name }))
                   : (f.options ?? []);
               input = (
                 <select
                   id={f.name}
                   value={val}
-                  required={f.required}
+                  required={f.name === "client_id" && initial?.id ? false : f.required}
                   onChange={(e) => set(f.name, e.target.value)}
                   className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                 >
-                  {f.type === "client" && <option value="">— bez klijenta —</option>}
+                  {(f.type === "client" || f.type === "campaign") && <option value="">— izaberite —</option>}
                   {opts.map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
@@ -102,7 +109,7 @@ export function RecordDialog({ table, title, fields, open, onOpenChange, initial
                   id={f.name}
                   type={f.type ?? "text"}
                   step={f.type === "number" ? "any" : undefined}
-                  required={f.required}
+                  required={f.name === "client_id" && initial?.id ? false : f.required}
                   value={val}
                   onChange={(e) => set(f.name, e.target.value)}
                 />

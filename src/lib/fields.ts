@@ -7,7 +7,7 @@ import {
   CREATIVE_KINDS,
   CREATIVE_STATUSES,
   INVOICE_STATUSES,
-  PRIORITIES,
+  PRIORITIES, TASK_STATUSES, ADVERTISING_STATUSES, RESULT_STATUSES,
 } from "@/lib/crm";
 
 export const clientFields: Field[] = [
@@ -19,6 +19,17 @@ export const clientFields: Field[] = [
   { name: "business_type", label: "Tip biznisa", type: "select", options: BUSINESS_TYPES, half: true },
   { name: "stage", label: "Faza", type: "select", options: CLIENT_STAGES, half: true },
   { name: "monthly_fee", label: "Mesečni retainer (€)", type: "number", half: true },
+  { name: "next_step", label: "Sledeći korak" },
+  { name: "next_contact_date", label: "Sledeći kontakt", type: "date", half: true },
+  { name: "last_contact_date", label: "Poslednji kontakt", type: "date", half: true },
+  { name: "lost_reason", label: "Razlog gubitka" },
+  { name: "collaboration_goal", label: "Cilj saradnje" },
+  { name: "primary_kpi", label: "Primarni KPI", half: true },
+  { name: "kpi_target", label: "Ciljna vrednost KPI", type: "number", half: true },
+  { name: "ad_budget", label: "Mesečni oglasni budžet (€)", type: "number", half: true },
+  { name: "responsible_person", label: "Odgovorna osoba", half: true },
+  { name: "delivery_scope", label: "Dogovoreni obim isporuke", type: "textarea" },
+  { name: "resources_link", label: "Link ka zajedničkim resursima" },
   { name: "notes", label: "Beleške", type: "textarea" },
 ];
 
@@ -26,7 +37,16 @@ export const creativeFields: Field[] = [
   { name: "title", label: "Naziv kreative", required: true },
   { name: "client_id", label: "Klijent", type: "client" },
   { name: "kind", label: "Tip", type: "select", options: CREATIVE_KINDS, half: true },
-  { name: "status", label: "Status", type: "select", options: CREATIVE_STATUSES, half: true },
+  { name: "production_status", label: "Produkcija", type: "select", options: CREATIVE_STATUSES, half: true },
+  { name: "advertising_status", label: "Oglašavanje", type: "select", options: ADVERTISING_STATUSES, half: true },
+  { name: "result_status", label: "Rezultat", type: "select", options: RESULT_STATUSES, half: true },
+  { name: "responsible_person", label: "Odgovorna osoba", half: true },
+  { name: "brief", label: "Kratak brief", type: "textarea" },
+  { name: "version", label: "Verzija", half: true },
+  { name: "approval_comment", label: "Komentar odobrenja", type: "textarea" },
+  { name: "winner_reason", label: "Razlog za Winner", type: "textarea" },
+  { name: "campaign_id", label: "Kampanja", type: "campaign" },
+  { name: "meta_ad_reference", label: "Meta Ad ID / link oglasa" },
   { name: "hook", label: "Hook / ugao", type: "textarea" },
   { name: "link", label: "Link (Drive, Frame.io...)", half: true },
   { name: "due_date", label: "Rok", type: "date", half: true },
@@ -34,7 +54,7 @@ export const creativeFields: Field[] = [
 
 export const campaignFields: Field[] = [
   { name: "name", label: "Naziv kampanje", required: true },
-  { name: "client_id", label: "Klijent", type: "client" },
+  { name: "client_id", label: "Klijent", type: "client", required: true },
   { name: "objective", label: "Cilj", type: "select", options: CAMPAIGN_OBJECTIVES, half: true },
   { name: "status", label: "Status", type: "select", options: CAMPAIGN_STATUSES, half: true },
   { name: "spend", label: "Potrošeno (€)", type: "number", half: true },
@@ -47,7 +67,7 @@ export const campaignFields: Field[] = [
 
 export const invoiceFields: Field[] = [
   { name: "description", label: "Opis", required: true },
-  { name: "client_id", label: "Klijent", type: "client" },
+  { name: "client_id", label: "Klijent", type: "client", required: true },
   { name: "amount", label: "Iznos (€)", type: "number", half: true },
   { name: "status", label: "Status", type: "select", options: INVOICE_STATUSES, half: true },
   { name: "due_date", label: "Rok plaćanja", type: "date", half: true },
@@ -57,6 +77,8 @@ export const invoiceFields: Field[] = [
 export const taskFields: Field[] = [
   { name: "title", label: "Zadatak", required: true },
   { name: "client_id", label: "Klijent", type: "client" },
+  { name: "responsible_person", label: "Odgovorna osoba", half: true },
+  { name: "status", label: "Status", type: "select", options: TASK_STATUSES, half: true },
   { name: "priority", label: "Prioritet", type: "select", options: PRIORITIES, half: true },
   { name: "due_date", label: "Rok", type: "date", half: true },
 ];
@@ -74,4 +96,12 @@ export const eventFields: Field[] = [
   { name: "client_id", label: "Klijent / lead", type: "client" },
   { name: "location", label: "Lokacija / link poziva" },
   { name: "notes", label: "Beleške", type: "textarea" },
+];
+
+export const reportFields: Field[] = [
+  { name: "campaign_id", label: "Kampanja", type: "campaign", required: true },
+  { name: "period_from", label: "Od", type: "date", required: true, half: true },
+  { name: "period_to", label: "Do", type: "date", required: true, half: true },
+  ...[{name:"spend",label:"Potrošnja (€)"},{name:"revenue",label:"Prihod (€)"},{name:"purchases",label:"Kupovine"},{name:"leads",label:"Leadovi"},{name:"qualified_leads",label:"Kvalifikovani leadovi"},{name:"booked_calls",label:"Zakazani pozivi"},{name:"sales",label:"Prodaje"}].map((f): Field => ({...f,type:"number",half:true})),
+  { name: "data_source", label: "Izvor podataka", required: true },
 ];

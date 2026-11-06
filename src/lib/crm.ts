@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as unknown as SupabaseClient<any>;
 
-export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks" | "calendar_events";
+export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks" | "calendar_events" | "campaign_reports";
 export type Row<T extends TableName> = Database["public"]["Tables"][T]["Row"];
 export type Insert<T extends TableName> = Database["public"]["Tables"][T]["Insert"];
 
@@ -33,16 +33,19 @@ export const CREATIVE_KINDS: Option[] = [
   { value: "ugc", label: "UGC" },
   { value: "carousel", label: "Carousel" },
 ];
-export const CREATIVE_STATUSES: Option[] = [
+export const PRODUCTION_STATUSES: Option[] = [
   { value: "idea", label: "Ideja" },
   { value: "script", label: "Scenario" },
   { value: "shooting", label: "Snimanje" },
   { value: "editing", label: "Montaža" },
   { value: "review", label: "Na odobrenju" },
-  { value: "live", label: "Aktivna" },
-  { value: "winner", label: "Winner 🏆" },
-  { value: "killed", label: "Ugašena" },
+  { value: "ready", label: "Spremna" },
 ];
+export const CREATIVE_STATUSES = PRODUCTION_STATUSES;
+export const ADVERTISING_STATUSES: Option[] = [ { value: "untested", label: "Nije testirana" }, { value: "testing", label: "Testiranje" }, { value: "active", label: "Aktivna" }, { value: "paused", label: "Pauzirana" } ];
+export const RESULT_STATUSES: Option[] = [ { value: "insufficient", label: "Nedovoljno podataka" }, { value: "below", label: "Ispod cilja" }, { value: "meets", label: "Zadovoljava cilj" }, { value: "winner", label: "Winner" } ];
+export const TASK_STATUSES: Option[] = [ { value: "open", label: "Otvoren" }, { value: "in_progress", label: "U toku" }, { value: "waiting_client", label: "Čeka klijenta" }, { value: "done", label: "Završen" } ];
+export function belgradeToday(now = new Date()) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Belgrade", year: "numeric", month: "2-digit", day: "2-digit" }).format(now); }
 export const CAMPAIGN_OBJECTIVES: Option[] = [
   { value: "sales", label: "Prodaja" },
   { value: "leads", label: "Leadovi" },
@@ -89,9 +92,7 @@ export function campaignMetrics(c: Pick<Row<"campaigns">, "spend" | "revenue" | 
 
 export function isOverdue(due: string | null | undefined, today = new Date()) {
   if (!due) return false;
-  const t = new Date(today);
-  t.setHours(0, 0, 0, 0);
-  return new Date(due) < t;
+  return due.slice(0, 10) < belgradeToday(today);
 }
 
 export function useRows<T extends TableName>(table: T) {

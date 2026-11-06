@@ -15,6 +15,13 @@
       "when": 1793708956228,
       "tag": "0001_agency_calendar_payment_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793984132440,
+      "tag": "0002_agency_operations",
+      "breakpoints": true
     }
   ]
 }

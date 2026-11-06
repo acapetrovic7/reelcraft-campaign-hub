@@ -14,3 +14,9 @@
 - [x] Separate Leads pipeline from existing Clients without changing records.
 - [x] Add monthly collected-revenue curve with payment dates.
 - [x] Verify rules, signed-in flows and layout.
+
+# Agency operational improvements
+- [ ] Add compatible operational fields, period reports and duplicate-safe retainers.
+- [ ] Update tasks, leads, creatives and client forms and lists.
+- [ ] Update dashboard, calendar views/filtering, invoices and mobile navigation.
+- [ ] Verify rules and signed-in flows; preserve actual records and report limitations.

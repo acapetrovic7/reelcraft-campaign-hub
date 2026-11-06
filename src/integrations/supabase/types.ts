@@ -64,6 +64,68 @@ export type Database = {
           },
         ]
       }
+      campaign_reports: {
+        Row: {
+          booked_calls: number
+          campaign_id: string
+          created_at: string
+          data_source: string
+          id: string
+          leads: number
+          period_from: string
+          period_to: string
+          purchases: number
+          qualified_leads: number
+          revenue: number
+          sales: number
+          spend: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          booked_calls?: number
+          campaign_id: string
+          created_at?: string
+          data_source?: string
+          id?: string
+          leads?: number
+          period_from: string
+          period_to: string
+          purchases?: number
+          qualified_leads?: number
+          revenue?: number
+          sales?: number
+          spend?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          booked_calls?: number
+          campaign_id?: string
+          created_at?: string
+          data_source?: string
+          id?: string
+          leads?: number
+          period_from?: string
+          period_to?: string
+          purchases?: number
+          qualified_leads?: number
+          revenue?: number
+          sales?: number
+          spend?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_reports_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaigns: {
         Row: {
           client_id: string | null
@@ -122,43 +184,79 @@ export type Database = {
       }
       clients: {
         Row: {
+          ad_budget: number | null
+          archived: boolean
           business_type: string
+          collaboration_goal: string | null
           contact_name: string | null
           created_at: string
+          delivery_scope: string | null
           email: string | null
           id: string
+          kpi_target: number | null
+          last_contact_date: string | null
+          lost_reason: string | null
           monthly_fee: number
           name: string
+          next_contact_date: string | null
+          next_step: string | null
           notes: string | null
           phone: string | null
+          primary_kpi: string | null
+          resources_link: string | null
+          responsible_person: string | null
           source: string | null
           stage: string
           user_id: string
         }
         Insert: {
+          ad_budget?: number | null
+          archived?: boolean
           business_type?: string
+          collaboration_goal?: string | null
           contact_name?: string | null
           created_at?: string
+          delivery_scope?: string | null
           email?: string | null
           id?: string
+          kpi_target?: number | null
+          last_contact_date?: string | null
+          lost_reason?: string | null
           monthly_fee?: number
           name: string
+          next_contact_date?: string | null
+          next_step?: string | null
           notes?: string | null
           phone?: string | null
+          primary_kpi?: string | null
+          resources_link?: string | null
+          responsible_person?: string | null
           source?: string | null
           stage?: string
           user_id?: string
         }
         Update: {
+          ad_budget?: number | null
+          archived?: boolean
           business_type?: string
+          collaboration_goal?: string | null
           contact_name?: string | null
           created_at?: string
+          delivery_scope?: string | null
           email?: string | null
           id?: string
+          kpi_target?: number | null
+          last_contact_date?: string | null
+          lost_reason?: string | null
           monthly_fee?: number
           name?: string
+          next_contact_date?: string | null
+          next_step?: string | null
           notes?: string | null
           phone?: string | null
+          primary_kpi?: string | null
+          resources_link?: string | null
+          responsible_person?: string | null
           source?: string | null
           stage?: string
           user_id?: string
@@ -167,6 +265,10 @@ export type Database = {
       }
       creatives: {
         Row: {
+          advertising_status: string
+          approval_comment: string | null
+          brief: string | null
+          campaign_id: string | null
           client_id: string | null
           created_at: string
           due_date: string | null
@@ -174,11 +276,21 @@ export type Database = {
           id: string
           kind: string
           link: string | null
+          meta_ad_reference: string | null
+          production_status: string
+          responsible_person: string | null
+          result_status: string
           status: string
           title: string
           user_id: string
+          version: string | null
+          winner_reason: string | null
         }
         Insert: {
+          advertising_status?: string
+          approval_comment?: string | null
+          brief?: string | null
+          campaign_id?: string | null
           client_id?: string | null
           created_at?: string
           due_date?: string | null
@@ -186,11 +298,21 @@ export type Database = {
           id?: string
           kind?: string
           link?: string | null
+          meta_ad_reference?: string | null
+          production_status?: string
+          responsible_person?: string | null
+          result_status?: string
           status?: string
           title: string
           user_id?: string
+          version?: string | null
+          winner_reason?: string | null
         }
         Update: {
+          advertising_status?: string
+          approval_comment?: string | null
+          brief?: string | null
+          campaign_id?: string | null
           client_id?: string | null
           created_at?: string
           due_date?: string | null
@@ -198,11 +320,24 @@ export type Database = {
           id?: string
           kind?: string
           link?: string | null
+          meta_ad_reference?: string | null
+          production_status?: string
+          responsible_person?: string | null
+          result_status?: string
           status?: string
           title?: string
           user_id?: string
+          version?: string | null
+          winner_reason?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "creatives_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "creatives_client_id_fkey"
             columns: ["client_id"]
@@ -221,6 +356,7 @@ export type Database = {
           due_date: string | null
           id: string
           paid_date: string | null
+          retainer_month: string | null
           status: string
           user_id: string
         }
@@ -232,6 +368,7 @@ export type Database = {
           due_date?: string | null
           id?: string
           paid_date?: string | null
+          retainer_month?: string | null
           status?: string
           user_id?: string
         }
@@ -243,6 +380,7 @@ export type Database = {
           due_date?: string | null
           id?: string
           paid_date?: string | null
+          retainer_month?: string | null
           status?: string
           user_id?: string
         }
@@ -264,6 +402,8 @@ export type Database = {
           due_date: string | null
           id: string
           priority: string
+          responsible_person: string | null
+          status: string
           title: string
           user_id: string
         }
@@ -274,6 +414,8 @@ export type Database = {
           due_date?: string | null
           id?: string
           priority?: string
+          responsible_person?: string | null
+          status?: string
           title: string
           user_id?: string
         }
@@ -284,6 +426,8 @@ export type Database = {
           due_date?: string | null
           id?: string
           priority?: string
+          responsible_person?: string | null
+          status?: string
           title?: string
           user_id?: string
         }
@@ -302,7 +446,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      bill_monthly_retainers: { Args: never; Returns: number }
     }
     Enums: {
       [_ in never]: never
