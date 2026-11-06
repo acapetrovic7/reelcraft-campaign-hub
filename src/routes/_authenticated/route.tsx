@@ -57,13 +57,13 @@ function Shell() {
           <Button variant="ghost" className="w-full justify-start text-muted-foreground" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}><LogOut /> Odjava</Button>
         </div>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 md:p-3 md:pl-0"><div className="sakani-panel">
         <header className="glass-bar flex h-14 items-center justify-between gap-3 px-4 md:px-8">
           <div className="flex items-center gap-2 text-xs text-muted-foreground"><Aperture className="h-4 w-4" /><span>Radni prostor</span><ChevronRight className="h-3 w-3" /><span className="text-foreground">Agencija</span></div>
           <span className="hidden text-xs text-muted-foreground md:block">Klijenti. Kreative. Rezultati.</span>
           <Button variant="ghost" size="icon" aria-label="Odjava" className="md:hidden" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}><LogOut /></Button>
         </header>
-        <main className="workspace-content mx-auto w-full max-w-[1220px] px-4 py-6 md:px-8 md:py-7"><Outlet /></main>
+        <main className="workspace-content mx-auto w-full max-w-[1220px] px-4 py-6 md:px-8 md:py-7"><Outlet /></main></div>
       </div>
     </div>
   );

@@ -127,3 +127,15 @@ input, textarea, select { backdrop-filter: blur(12px); }
 @utility glow {
   box-shadow: var(--glow);
 }
+
+@media (min-width: 768px) {
+  .sakani-panel {
+    min-height: calc(100vh - 1.5rem);
+    border-radius: 1.75rem;
+    border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+    background: color-mix(in oklab, var(--background) 72%, transparent);
+    backdrop-filter: blur(30px) saturate(140%);
+    box-shadow: 0 30px 80px -40px color-mix(in oklab, var(--foreground) 35%, transparent);
+    overflow: hidden;
+  }
+}

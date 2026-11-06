@@ -10,7 +10,7 @@
 - [x] Verify signed-in pages, forms and existing tests.
 
 # Calendar and agency overview
-- [ ] Add saved meetings/shoots/events plus task and creative deadlines in a calendar.
-- [ ] Separate Leads pipeline from existing Clients without changing records.
-- [ ] Add monthly collected-revenue curve with payment dates.
-- [ ] Verify rules, signed-in flows and layout.
+- [x] Add saved meetings/shoots/events plus task and creative deadlines in a calendar.
+- [x] Separate Leads pipeline from existing Clients without changing records.
+- [x] Add monthly collected-revenue curve with payment dates.
+- [x] Verify rules, signed-in flows and layout.

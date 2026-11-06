@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedFaktureRouteImport } from './routes/_authenticated/fakture'
+import { Route as AuthenticatedKalendarRouteImport } from './routes/_authenticated/kalendar'
 import { Route as AuthenticatedKampanjeRouteImport } from './routes/_authenticated/kampanje'
 import { Route as AuthenticatedKlijentiRouteImport } from './routes/_authenticated/klijenti'
 import { Route as AuthenticatedKreativeRouteImport } from './routes/_authenticated/kreative'
@@ -38,6 +39,11 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedFaktureRoute = AuthenticatedFaktureRouteImport.update({
   id: '/fakture',
   path: '/fakture',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKalendarRoute = AuthenticatedKalendarRouteImport.update({
+  id: '/kalendar',
+  path: '/kalendar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedKampanjeRoute = AuthenticatedKampanjeRouteImport.update({
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/fakture': typeof AuthenticatedFaktureRoute
+  '/kalendar': typeof AuthenticatedKalendarRoute
   '/kampanje': typeof AuthenticatedKampanjeRoute
   '/klijenti': typeof AuthenticatedKlijentiRoute
   '/kreative': typeof AuthenticatedKreativeRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/fakture': typeof AuthenticatedFaktureRoute
+  '/kalendar': typeof AuthenticatedKalendarRoute
   '/kampanje': typeof AuthenticatedKampanjeRoute
   '/klijenti': typeof AuthenticatedKlijentiRoute
   '/kreative': typeof AuthenticatedKreativeRoute
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/fakture': typeof AuthenticatedFaktureRoute
+  '/_authenticated/kalendar': typeof AuthenticatedKalendarRoute
   '/_authenticated/kampanje': typeof AuthenticatedKampanjeRoute
   '/_authenticated/klijenti': typeof AuthenticatedKlijentiRoute
   '/_authenticated/kreative': typeof AuthenticatedKreativeRoute
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/fakture'
+    | '/kalendar'
     | '/kampanje'
     | '/klijenti'
     | '/kreative'
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/fakture'
+    | '/kalendar'
     | '/kampanje'
     | '/klijenti'
     | '/kreative'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/fakture'
+    | '/_authenticated/kalendar'
     | '/_authenticated/kampanje'
     | '/_authenticated/klijenti'
     | '/_authenticated/kreative'
@@ -188,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/fakture'
       fullPath: '/fakture'
       preLoaderRoute: typeof AuthenticatedFaktureRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/kalendar': {
+      id: '/_authenticated/kalendar'
+      path: '/kalendar'
+      fullPath: '/kalendar'
+      preLoaderRoute: typeof AuthenticatedKalendarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/kampanje': {
@@ -244,6 +263,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedFaktureRoute: typeof AuthenticatedFaktureRoute
+  AuthenticatedKalendarRoute: typeof AuthenticatedKalendarRoute
   AuthenticatedKampanjeRoute: typeof AuthenticatedKampanjeRoute
   AuthenticatedKlijentiRoute: typeof AuthenticatedKlijentiRoute
   AuthenticatedKreativeRoute: typeof AuthenticatedKreativeRoute
@@ -255,6 +275,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFaktureRoute: AuthenticatedFaktureRoute,
+  AuthenticatedKalendarRoute: AuthenticatedKalendarRoute,
   AuthenticatedKampanjeRoute: AuthenticatedKampanjeRoute,
   AuthenticatedKlijentiRoute: AuthenticatedKlijentiRoute,
   AuthenticatedKreativeRoute: AuthenticatedKreativeRoute,

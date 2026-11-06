@@ -50,7 +50,7 @@ export function RecordDialog({ table, title, fields, open, onOpenChange, initial
       if (f.type === "number") out[f.name] = v === "" || v == null ? 0 : Number(v);
       else out[f.name] = v === "" ? null : v;
     }
-    if (table === "calendar_events" && String(out.end_time) <= String(out.start_time)) {
+    if (table === "calendar_events" && String(out["end_time"]) <= String(out["start_time"])) {
       toast.error("Završetak mora biti posle početka.");
       return;
     }
