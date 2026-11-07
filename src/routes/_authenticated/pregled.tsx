@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader, Stat } from "@/components/PageHeader";
-import { campaignMetrics, eur, fmtDate, isOverdue, labelOf, CREATIVE_STATUSES, useRows, useSave } from "@/lib/crm";
+import { belgradeToday, campaignMetrics, eur, fmtDate, isOverdue, labelOf, CREATIVE_STATUSES, useRows, useSave } from "@/lib/crm";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Plus, Clapperboard, CheckSquare, Megaphone } from "lucide-react";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { taskFields } from "@/lib/fields";
+import { contractedRetainers } from "@/lib/operations";
+import { calendarItems } from "@/lib/agency";
 import { RevenueChart } from "@/components/RevenueChart";
 
 export const Route = createFileRoute("/_authenticated/pregled")({
@@ -31,29 +33,39 @@ function Dashboard() {
   const saveTask = useSave("tasks");
   const taskDialog = useDialog();
 
-  const active = clients.filter((c) => c.stage === "active");
-  const mrr = active.reduce((s, c) => s + Number(c.monthly_fee), 0);
-  const pipeline = clients.filter((c) => ["lead", "contacted", "call", "proposal"].includes(c.stage));
+  const today = belgradeToday();
+  const events = useRows("calendar_events").data ?? [];
+  const active = clients.filter((c) => c.stage === "active" && !c.archived);
+  const mrr = contractedRetainers(clients);
+  const pipeline = clients.filter((c) => !c.archived && ["lead", "contacted", "call", "proposal"].includes(c.stage));
   const unpaid = invoices.filter((i) => i.status === "unpaid");
   const live = campaigns.filter((c) => ["testing", "active", "scaling"].includes(c.status));
-  const spend = live.reduce((s, c) => s + Number(c.spend), 0);
-  const revenue = live.reduce((s, c) => s + Number(c.revenue), 0);
+  const salesCampaigns = live.filter((c) => c.objective === "sales");
+  const spend = salesCampaigns.reduce((s, c) => s + Number(c.spend), 0);
+  const revenue = salesCampaigns.reduce((s, c) => s + Number(c.revenue), 0);
   const roas = spend > 0 ? (revenue / spend).toFixed(2) + "x" : "—";
-  const inProd = creatives.filter((c) => ["idea", "script", "shooting", "editing", "review"].includes(c.status));
+  const inProd = creatives.filter((c) => ["idea", "script", "shooting", "editing", "review"].includes(c.production_status));
   const openTasks = tasks.filter((t) => !t.done).sort((a, b) => (a.due_date ?? "9").localeCompare(b.due_date ?? "9"));
   const clientName = (id: string | null) => clients.find((c) => c.id === id)?.name;
 
   return (
     <div>
       <PageHeader title="Pregled agencije" subtitle="Klijenti, produkcija i rezultati." action={<Button variant="default" onClick={() => taskDialog.create()}><Plus /> Novi zadatak</Button>} />
+      <section className="dashboard-section mb-5"><h2 className="mb-3 text-sm font-medium">Zahteva pažnju</h2><div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+        <Link to="/zadaci" className="text-destructive">Kasni zadataka: {tasks.filter((t) => !t.done && isOverdue(t.due_date)).length}</Link>
+        <Link to="/kalendar" className="text-primary">Danas: {calendarItems(events,tasks,creatives,clients).filter((i) => i.date === today).length}</Link>
+        <Link to="/leadovi" className="text-warning">Kasni kontakt: {pipeline.filter((c) => isOverdue(c.next_contact_date)).length}</Link>
+        <Link to="/kreative" className="text-primary">Na odobrenju: {creatives.filter((c) => c.production_status === "review").length}</Link>
+        <Link to="/fakture" className="text-destructive">Dospelo neplaćeno: {unpaid.filter((i) => isOverdue(i.due_date)).length}</Link>
+      </div></section>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Mesečni prihod (MRR)" value={eur(mrr)} hint={`${active.length} aktivnih klijenata`} />
+        <Stat label="Ugovoreni mesečni retaineri" value={eur(mrr)} hint={`${active.length} aktivnih klijenata`} />
         <Stat label="Pipeline" value={pipeline.length} hint="potencijalnih klijenata" />
         <Stat label="Neplaćeno" value={eur(unpaid.reduce((s, i) => s + Number(i.amount), 0))} hint={`${unpaid.length} faktura`} />
-        <Stat label="ROAS aktivnih kampanja" value={roas} hint={`${eur(spend)} potrošeno`} />
+        <Stat label="Istorijski ROAS · prodaja" value={roas} hint={`${eur(spend)} potrošeno`} />
       </div>
 
-      <RevenueChart invoices={invoices} />
+      
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section className="dashboard-section">
           <div className="mb-4 flex justify-between">
@@ -64,7 +76,7 @@ function Dashboard() {
           <ul className="space-y-2">
             {openTasks.slice(0, 7).map((t) => (
               <li key={t.id} className="dashboard-row text-sm">
-                <Checkbox onCheckedChange={() => saveTask.mutate({ id: t.id, values: { done: true } })} />
+                <Checkbox aria-label={`Završi ${t.title}`} onCheckedChange={() => saveTask.mutate({ id: t.id, values: { done: true } })} />
                 <span className="min-w-0 flex-1 break-words">{t.title}</span>
                 {clientName(t.client_id) && <span className="text-xs text-muted-foreground">{clientName(t.client_id)}</span>}
                 <span className={isOverdue(t.due_date) ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
@@ -85,7 +97,7 @@ function Dashboard() {
             {inProd.slice(0, 7).map((c) => (
               <li key={c.id} className="dashboard-row justify-between text-sm">
                 <span>{c.title}</span>
-                <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{labelOf(CREATIVE_STATUSES, c.status)}</span>
+                <span className="rounded-full bg-accent px-2 py-0.5 text-xs">{labelOf(CREATIVE_STATUSES, c.production_status)}</span>
               </li>
             ))}
           </ul>
@@ -105,9 +117,9 @@ function Dashboard() {
                   <div className="text-sm font-medium">{c.name}</div>
                   <div className="text-xs text-muted-foreground">{clientName(c.client_id) ?? "—"}</div>
                   <div className="mt-3 flex gap-4 text-sm">
-                    <span>{eur(c.spend)}</span>
-                    {m.roas != null && <span className="text-primary">{m.roas.toFixed(2)}x</span>}
-                    {m.cpl != null && <span>CPL {eur(m.cpl)}</span>}
+                    <span>{eur(c.spend)} · istorijski</span>
+                    {c.objective === "sales" && m.roas != null && <span className="text-primary">{m.roas.toFixed(2)}x</span>}
+                    {c.objective === "leads" && m.cpl != null && <span>CPL {eur(m.cpl)}</span>}
                   </div>
                 </div>
               );
@@ -115,6 +127,7 @@ function Dashboard() {
           </div>
         </section>
       </div>
+      <RevenueChart invoices={invoices} />
       <RecordDialog table="tasks" title="zadatak" fields={taskFields} {...taskDialog} />
     </div>
   );

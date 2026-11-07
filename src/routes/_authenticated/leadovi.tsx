@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Board } from "@/components/Board";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { clientFields } from "@/lib/fields";
-import { BUSINESS_TYPES, CLIENT_STAGES, eur, labelOf, useRows, useSave } from "@/lib/crm";
+import { BUSINESS_TYPES, CLIENT_STAGES, eur, fmtDate, isOverdue, labelOf, useRows, useSave } from "@/lib/crm";
 import { isExistingClient } from "@/lib/agency";
 
 export const Route = createFileRoute("/_authenticated/leadovi")({
@@ -18,9 +18,10 @@ function Leads() {
   const dlg = useDialog();
   return <div>
     <PageHeader title="Leadovi" subtitle="Prodajne prilike." action={<Button onClick={() => dlg.create({ stage: "lead" })}><Plus /> Novi lead</Button>} />
-    <Board columns={CLIENT_STAGES.filter((s) => s.value !== "paused")} items={data.filter((c) => !isExistingClient(c.stage))} getColumn={(c) => c.stage} onMove={(c, stage) => save.mutate({ id: c.id, values: { stage } })} renderCard={(c) => <>
+    <Board columns={CLIENT_STAGES} items={data.filter((c) => !c.archived && !isExistingClient(c.stage))} getColumn={(c) => c.stage} onMove={(c, stage) => save.mutate({ id: c.id, values: { stage } })} renderCard={(c) => <>
       <Link to="/klijenti/$id" params={{ id: c.id }} className="font-medium hover:text-primary">{c.name}</Link>
       <div className="mt-1 flex justify-between gap-2 text-xs text-muted-foreground"><span>{labelOf(BUSINESS_TYPES, c.business_type)}</span>{Number(c.monthly_fee) > 0 && <span>{eur(c.monthly_fee)}/mes</span>}</div>
+      <p className={`mt-2 text-xs ${isOverdue(c.next_contact_date) ? "text-destructive" : "text-muted-foreground"}`}>{c.next_step}{c.next_contact_date && ` · ${fmtDate(c.next_contact_date)}`}{isOverdue(c.next_contact_date) && " · Kasni kontakt"}</p>
       <select aria-label={`Faza za ${c.name}`} className="mt-3 h-8 w-full rounded-md border border-input bg-background px-2 text-xs" value={c.stage} onChange={(e) => save.mutate({ id: c.id, values: { stage: e.target.value } })}>{CLIENT_STAGES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</select>
     </>} />
     <RecordDialog table="clients" title="lead" fields={clientFields} {...dlg} />

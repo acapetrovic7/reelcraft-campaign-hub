@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Board } from "@/components/Board";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { creativeFields } from "@/lib/fields";
-import { CREATIVE_KINDS, CREATIVE_STATUSES, fmtDate, isOverdue, labelOf, useRows, useSave } from "@/lib/crm";
+import { ADVERTISING_STATUSES, RESULT_STATUSES, CREATIVE_KINDS, CREATIVE_STATUSES, fmtDate, isOverdue, labelOf, useRows, useSave } from "@/lib/crm";
 
 export const Route = createFileRoute("/_authenticated/kreative")({
   head: () => ({
@@ -51,24 +51,26 @@ function Creatives() {
       <Board
         columns={CREATIVE_STATUSES}
         items={items}
-        getColumn={(c) => c.status}
-        onMove={(c, status) => save.mutate({ id: c.id, values: { status } })}
+        getColumn={(c) => c.production_status}
+        onMove={(c, status) => save.mutate({ id: c.id, values: { production_status: status } })}
         renderCard={(c) => (
-          <button className="w-full text-left" onClick={() => dlg.edit(c)}>
-            <div className="font-medium">{c.title}</div>
+          <div className="w-full text-left">
+            <Button variant="ghost" className="h-auto w-full justify-start whitespace-normal p-0" onClick={() => dlg.edit(c)}>{c.title}</Button>
+            <div className="mt-2 flex flex-wrap gap-1 text-xs"><span className="rounded bg-secondary px-2 py-1">{labelOf(ADVERTISING_STATUSES, c.advertising_status)}</span><span className="rounded bg-accent px-2 py-1">{labelOf(RESULT_STATUSES, c.result_status)}</span></div>
+            {c.responsible_person && <p className="mt-1 text-xs text-muted-foreground">{c.responsible_person} · v{c.version}</p>}
             <div className="mt-1 text-xs text-muted-foreground">{clients.find((x) => x.id === c.client_id)?.name ?? "—"}</div>
             <div className="mt-2 flex items-center justify-between text-xs">
               <span className="rounded-full bg-accent px-2 py-0.5">{labelOf(CREATIVE_KINDS, c.kind)}</span>
               <span className="flex items-center gap-2">
                 {c.link && (
-                  <a href={c.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                  <a aria-label={`Otvori link: ${c.title}`} href={c.link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
                 {c.due_date && <span className={isOverdue(c.due_date) ? "text-destructive" : "text-muted-foreground"}>{fmtDate(c.due_date)}</span>}
               </span>
             </div>
-          </button>
+          </div>
         )}
       />
       <RecordDialog table="creatives" title="kreativa" fields={creativeFields} {...dlg} />

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Stat } from "@/components/PageHeader";
 import { isExistingClient } from "@/lib/agency";
@@ -7,8 +7,10 @@ import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { campaignFields, clientFields, creativeFields, invoiceFields, taskFields } from "@/lib/fields";
 import {
   BUSINESS_TYPES, CAMPAIGN_STATUSES, CLIENT_STAGES, CREATIVE_KINDS, CREATIVE_STATUSES, INVOICE_STATUSES,
-  campaignMetrics, eur, fmtDate, labelOf, useRemove, useRows,
+  campaignMetrics, eur, fmtDate, labelOf, useSave, useRows,
 } from "@/lib/crm";
+
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/_authenticated/klijenti_/$id")({
   head: () => ({
@@ -32,7 +34,7 @@ function ClientDetail() {
   const campaigns = (useRows("campaigns").data ?? []).filter((c) => c.client_id === id);
   const invoices = (useRows("invoices").data ?? []).filter((c) => c.client_id === id);
   const tasks = (useRows("tasks").data ?? []).filter((c) => c.client_id === id && !c.done);
-  const remove = useRemove("clients");
+  const save = useSave("clients");
   const edit = useDialog();
   const cr = useDialog(), ca = useDialog(), inv = useDialog(), tk = useDialog();
 
@@ -58,31 +60,25 @@ function ClientDetail() {
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => edit.edit(client)}><Pencil className="h-4 w-4" /> Izmeni</Button>
-          <Button
-            variant="ghost"
-            onClick={async () => {
-              if (!confirm("Obrisati klijenta i sve njegove podatke?")) return;
-              await remove.mutateAsync(client.id);
-              navigate({ to: "/klijenti" });
-            }}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Dodatne radnje"><MoreHorizontal /></Button></DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem onSelect={async () => { await save.mutateAsync({ id: client.id, values: { archived: !client.archived } }); navigate({ to: "/klijenti" }); }}>{client.archived ? "Vrati iz arhive" : "Arhiviraj klijenta"}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Retainer" value={eur(client.monthly_fee)} hint="mesečno" />
-        <Stat label="Ukupna potrošnja" value={eur(spend)} />
-        <Stat label="ROAS" value={spend > 0 ? (rev / spend).toFixed(2) + "x" : "—"} hint={eur(rev) + " prihoda"} />
-        <Stat label="Leadovi" value={leads} hint={leads > 0 ? `CPL ${eur(spend / leads)}` : undefined} />
+        <Stat label="Istorijska potrošnja" value={eur(spend)} />
+        <Stat label="Istorijski ROAS" value={spend > 0 ? (rev / spend).toFixed(2) + "x" : "—"} hint={eur(rev) + " prihoda"} />
+        <Stat label="Istorijski leadovi" value={leads} hint={leads > 0 ? `CPL ${eur(spend / leads)}` : undefined} />
       </div>
+      <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">{[["Cilj saradnje",client.collaboration_goal],["Primarni KPI",`${client.primary_kpi || "—"} · ${client.kpi_target ?? "—"}`],["Oglasni budžet",eur(client.ad_budget)],["Odgovorna osoba",client.responsible_person],["Obim isporuke",client.delivery_scope],["Sledeći korak",client.next_step],["Sledeći kontakt",fmtDate(client.next_contact_date)],["Poslednji kontakt",fmtDate(client.last_contact_date)],["Razlog gubitka",client.lost_reason]].map(([label,value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap break-words">{value || "—"}</dd></div>)}</dl>
+      {client.resources_link && <a className="mt-4 inline-block text-sm text-primary" href={client.resources_link} target="_blank" rel="noreferrer">Zajednički resursi</a>}
+      {client.archived && <p className="mt-4 text-warning">Arhiviran klijent</p>}
       {client.notes && <p className="mt-6 whitespace-pre-wrap rounded-xl border bg-card p-5 text-sm">{client.notes}</p>}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Section title="Kreative" onAdd={() => cr.create({ client_id: id })}>
           {creatives.map((c) => (
-            <RowItem key={c.id} onClick={() => cr.edit(c)} left={c.title} mid={labelOf(CREATIVE_KINDS, c.kind)} right={labelOf(CREATIVE_STATUSES, c.status)} />
+            <RowItem key={c.id} onClick={() => cr.edit(c)} left={c.title} mid={labelOf(CREATIVE_KINDS, c.kind)} right={labelOf(CREATIVE_STATUSES, c.production_status)} />
           ))}
         </Section>
         <Section title="Kampanje" onAdd={() => ca.create({ client_id: id })}>
@@ -117,7 +113,7 @@ function Section({ title, onAdd, children }: { title: string; onAdd: () => void;
     <section className="dashboard-section">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-semibold">{title}</h2>
-        <button onClick={onAdd} className="text-sm text-primary">+ Dodaj</button>
+        <Button variant="ghost" size="sm" onClick={onAdd}>+ Dodaj</Button>
       </div>
       <div className="divide-y">{children}</div>
     </section>
@@ -126,10 +122,10 @@ function Section({ title, onAdd, children }: { title: string; onAdd: () => void;
 
 function RowItem({ left, mid, right, onClick }: { left: string; mid: string; right: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex w-full items-center gap-3 py-2 text-left text-sm hover:text-primary">
+    <Button variant="ghost" onClick={onClick} className="h-auto w-full flex-wrap justify-start gap-3 whitespace-normal py-2 text-left text-sm">
       <span className="flex-1">{left}</span>
       <span className="text-xs text-muted-foreground">{mid}</span>
       <span className="text-xs">{right}</span>
-    </button>
+    </Button>
   );
 }

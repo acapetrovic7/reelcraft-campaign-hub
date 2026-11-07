@@ -8,7 +8,7 @@ import { useState } from "react";
 import { isExistingClient } from "@/lib/agency";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { clientFields } from "@/lib/fields";
-import { BUSINESS_TYPES, CLIENT_STAGES, eur, labelOf, useRows, useRemove } from "@/lib/crm";
+import { BUSINESS_TYPES, CLIENT_STAGES, eur, labelOf, useRows } from "@/lib/crm";
 
 export const Route = createFileRoute("/_authenticated/klijenti")({
   head: () => ({
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/klijenti")({
 
 function Clients() {
   const { data = [] } = useRows("clients");
-  const remove = useRemove("clients");
+  const [archived, setArchived] = useState(false);
   const [search, setSearch] = useState("");
   const dlg = useDialog();
   return (
@@ -41,7 +41,8 @@ function Clients() {
         }
       />
       <Input aria-label="Pretraži klijente" placeholder="Pretraži klijente…" className="mb-4 max-w-sm" value={search} onChange={(e) => setSearch(e.target.value)} />
-      <DataTable rows={data.filter((c) => isExistingClient(c.stage) && `${c.name} ${c.contact_name ?? ""}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()))} onEdit={dlg.edit} onDelete={(c) => remove.mutate(c.id)} empty="Nema klijenata za ovaj prikaz." cols={[
+      <Button variant="ghost" className="mb-4" onClick={() => setArchived(!archived)}>{archived ? "Postojeći klijenti" : "Arhiva"}</Button>
+      <DataTable rows={data.filter((c) => c.archived === archived && (archived || isExistingClient(c.stage)) && `${c.name} ${c.contact_name ?? ""}`.toLocaleLowerCase().includes(search.toLocaleLowerCase()))} onEdit={dlg.edit} empty="Nema klijenata za ovaj prikaz." cols={[
         { label: "Klijent", cell: (c) => <Link to="/klijenti/$id" params={{ id: c.id }} onClick={(e) => e.stopPropagation()} className="font-medium hover:text-primary">{c.name}</Link> },
         { label: "Kontakt", cell: (c) => c.contact_name ?? "—" },
         { label: "Tip", cell: (c) => labelOf(BUSINESS_TYPES, c.business_type) },

@@ -137,3 +137,19 @@ export function useRemove(table: TableName) {
     onError: (e: Error) => toast.error(e.message),
   });
 }
+
+export function useBillRetainers() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await db.rpc("bill_monthly_retainers");
+      if (error) throw error;
+      return Number(data);
+    },
+    onSuccess: (count) => {
+      qc.invalidateQueries({ queryKey: ["invoices"] });
+      toast.success(count ? `Kreirano faktura: ${count}` : "Retaineri su već fakturisani ili nema aktivnih retainera.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}

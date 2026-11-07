@@ -5,7 +5,7 @@ import { PageHeader, Stat } from "@/components/PageHeader";
 import { DataTable } from "@/components/DataTable";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { invoiceFields } from "@/lib/fields";
-import { INVOICE_STATUSES, eur, fmtDate, isOverdue, labelOf, useRemove, useRows, useSave } from "@/lib/crm";
+import { INVOICE_STATUSES, belgradeToday, eur, fmtDate, isOverdue, labelOf, useRemove, useRows, useBillRetainers } from "@/lib/crm";
 
 export const Route = createFileRoute("/_authenticated/fakture")({
   head: () => ({
@@ -25,19 +25,10 @@ function Invoices() {
   const { data = [] } = useRows("invoices");
   const clients = useRows("clients").data ?? [];
   const remove = useRemove("invoices");
-  const save = useSave("invoices");
+  const billing = useBillRetainers();
   const dlg = useDialog();
   const sum = (s: string) => data.filter((i) => i.status === s).reduce((a, i) => a + Number(i.amount), 0);
   const overdue = data.filter((i) => i.status === "unpaid" && isOverdue(i.due_date));
-
-  const billRetainers = () => {
-    const month = new Date().toLocaleDateString("sr-RS", { month: "long", year: "numeric" });
-    const due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
-    const active = clients.filter((c) => c.stage === "active" && Number(c.monthly_fee) > 0);
-    active.forEach((c) =>
-      save.mutate({ values: { client_id: c.id, description: `Retainer — ${month}`, amount: c.monthly_fee, status: "unpaid", due_date: due } }),
-    );
-  };
 
   return (
     <div>
@@ -46,7 +37,7 @@ function Invoices() {
         subtitle="Retaineri i naplata."
         action={
           <div className="flex gap-2">
-            <Button variant="secondary" onClick={billRetainers}>Fakturiši retainere za ovaj mesec</Button>
+            <Button variant="secondary" disabled={billing.isPending} onClick={() => billing.mutate()}>Fakturiši retainere za ovaj mesec</Button>
             <Button onClick={() => dlg.create()}><Plus className="h-4 w-4" /> Nova faktura</Button>
           </div>
         }
@@ -63,18 +54,17 @@ function Invoices() {
         onDelete={(r) => remove.mutate(r.id)}
         cols={[
           { label: "Opis", cell: (r) => <span className="font-medium">{r.description}</span> },
-          { label: "Klijent", cell: (r) => clients.find((c) => c.id === r.client_id)?.name ?? "—" },
+          { label: "Klijent", cell: (r) => clients.find((c) => c.id === r.client_id)?.name ?? "Dopuniti klijenta" },
           { label: "Rok", cell: (r) => <span className={r.status === "unpaid" && isOverdue(r.due_date) ? "text-destructive" : ""}>{fmtDate(r.due_date)}</span> },
           {
             label: "Status",
             cell: (r) =>
               r.status === "unpaid" ? (
-                <button
-                  className="rounded-full border border-primary/50 px-2 py-0.5 text-xs text-primary hover:bg-primary hover:text-primary-foreground"
-                  onClick={(e) => { e.stopPropagation(); save.mutate({ id: r.id, values: { status: "paid" } }); }}
+                <Button variant="outline" size="sm"
+                  onClick={(e) => { e.stopPropagation(); dlg.edit({ ...r, status: "paid", paid_date: belgradeToday() }); }}
                 >
                   Označi plaćeno
-                </button>
+                </Button>
               ) : (
                 <span className={r.status === "paid" ? "text-success" : "text-muted-foreground"}>{labelOf(INVOICE_STATUSES, r.status)}</span>
               ),

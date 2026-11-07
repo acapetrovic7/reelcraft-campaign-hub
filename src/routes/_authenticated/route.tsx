@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, Users, Clapperboard, Megaphone, Receipt, CheckSquare, LogOut, Aperture, ChevronRight, CalendarDays, UserRoundPlus } from "lucide-react";
+import { LayoutDashboard, Users, Clapperboard, Megaphone, Receipt, CheckSquare, LogOut, Aperture, ChevronRight, CalendarDays, UserRoundPlus, Menu } from "lucide-react";
 import { isExistingClient } from "@/lib/agency";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -27,22 +28,25 @@ const NAV = [
 
 function Shell() {
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
   const clients = useRows("clients").data ?? [];
   const tasks = useRows("tasks").data ?? [];
-  const counts: Record<string, number> = { "/klijenti": clients.filter((c) => isExistingClient(c.stage)).length, "/leadovi": clients.filter((c) => !isExistingClient(c.stage)).length, "/zadaci": tasks.filter((t) => !t.done).length };
+  const counts: Record<string, number> = { "/klijenti": clients.filter((c) => !c.archived && isExistingClient(c.stage)).length, "/leadovi": clients.filter((c) => !c.archived && !isExistingClient(c.stage)).length, "/zadaci": tasks.filter((t) => !t.done).length };
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="z-10 flex shrink-0 flex-col border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-[254px] md:border-b-0 md:border-r">
         <Link to="/pregled" className="flex items-center gap-3 border-b px-5 py-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-input bg-secondary"><Aperture className="h-6 w-6 text-primary" /></div>
-          <div><span className="font-display text-lg font-bold">AdDesk</span><p className="mt-0.5 text-xs text-muted-foreground">Meta Ads agencija</p></div>
+          <div><span className="font-display text-base font-bold">CopyPaste Media</span><p className="mt-0.5 text-xs text-muted-foreground">AdDesk CRM</p></div>
         </Link>
         <div className="hidden px-6 pb-3 pt-7 text-xs text-muted-foreground md:block">RADNI PROSTOR</div>
-        <nav aria-label="Glavna navigacija" className="flex gap-1 overflow-x-auto px-3 py-3 md:flex-col md:py-0">
+        <Button variant="ghost" className="mx-3 my-2 justify-start md:hidden" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu /> Meni</Button>
+        <nav aria-label="Glavna navigacija" className={`${menuOpen ? "flex" : "hidden"} flex-col gap-1 px-3 py-3 md:flex md:py-0`}>
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
+              onClick={() => setMenuOpen(false)}
               className="flex shrink-0 items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
               activeProps={{ className: "glass-nav-active border-border text-primary font-medium" }}
             >
