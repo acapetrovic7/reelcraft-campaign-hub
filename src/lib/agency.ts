@@ -30,3 +30,21 @@ export function calendarItems(events: Event[], tasks: Task[], creatives: Creativ
     ...leads.filter((c) => c.next_contact_date && !c.archived && !isExistingClient(c.stage) && c.stage !== "lost").map((c): CalendarItem => ({ id: c.id, title: `${c.name} · ${c.next_step || "Kontakt"}`, date: c.next_contact_date ?? "", time: "", kind: "followup", source: "lead", client_id: c.id })),
   ].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 }
+/** Paketi agencije: osnovni 249€, svaka VSL kreativa 99€. */
+export const BASE_FEE = 249;
+export const VSL_PRICE = 99;
+export function clientPackage(fee: number | null | undefined) {
+  const f = Number(fee ?? 0);
+  if (f === BASE_FEE) return { label: "Vođenje reklama", vsl: 0 };
+  if (f === BASE_FEE + 3 * VSL_PRICE) return { label: "Vođenje + 3 VSL", vsl: 3 };
+  if (f === BASE_FEE + 5 * VSL_PRICE) return { label: "Vođenje + 5 VSL", vsl: 5 };
+  const extra = f > BASE_FEE ? Math.floor((f - BASE_FEE) / VSL_PRICE) : 0;
+  return { label: "Custom", vsl: extra };
+}
+
+type QuotaCreative = { client_id: string | null; kind: string; production_status: string; due_date: string | null };
+/** VSL kreative klijenta sa rokom u tekućem mesecu (yyyy-MM): spremne / ukupno. */
+export function monthlyVsl(creatives: QuotaCreative[], clientId: string, month: string) {
+  const list = creatives.filter((c) => c.client_id === clientId && c.kind === "vsl" && c.due_date?.slice(0, 7) === month);
+  return { ready: list.filter((c) => c.production_status === "ready").length, planned: list.length };
+}
