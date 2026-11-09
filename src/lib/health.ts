@@ -14,7 +14,7 @@ export function kindGroup(kind: string) { return VIDEO_KINDS.includes(kind) ? "v
 
 export type DeliveryLine = { key: string; label: string; done: number; target: number };
 /** Isporuka za mesec yyyy-MM: kreative po completed_date, izveštaji po period_to, pozivi = sastanci. */
-export function monthlyDelivery(client: C, month: string, d: { creatives: Cr[]; campaigns: Camp[]; reports: Rep[]; events: Ev[]; extraDelivered?: number }) {
+export function monthlyDelivery(client: C, month: string, d: { creatives: Cr[]; campaigns: Camp[]; reports: Rep[]; events: Ev[]; extraDelivered?: number | undefined }) {
   const ready = d.creatives.filter((c) => c.client_id === client.id && c.production_status === "ready");
   const inMonth = ready.filter((c) => c.completed_date?.slice(0, 7) === month);
   const count = (g: string) => inMonth.filter((c) => kindGroup(c.kind) === g).length;
