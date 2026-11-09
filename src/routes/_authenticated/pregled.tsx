@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader, Stat } from "@/components/PageHeader";
-import { belgradeToday, campaignMetrics, eur, fmtDate, isOverdue, labelOf, CREATIVE_STATUSES, useRows, useSave } from "@/lib/crm";
+import { belgradeToday, campaignMetrics, eur, fmtDate, isOverdue, labelOf, CREATIVE_STATUSES, useRows, useSave, plural } from "@/lib/crm";
+import { ClientHealthBlock } from "@/components/ClientHealth";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Plus, Clapperboard, CheckSquare, Megaphone } from "lucide-react";
@@ -58,8 +59,9 @@ function Dashboard() {
         <Link to="/kreative" className="text-primary">Na odobrenju: {creatives.filter((c) => c.production_status === "review").length}</Link>
         <Link to="/fakture" className="text-destructive">Dospelo neplaćeno: {unpaid.filter((i) => isOverdue(i.due_date)).length}</Link>
       </div></section>
+      <ClientHealthBlock />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Ugovoreni mesečni retaineri" value={eur(mrr)} hint={`${active.length} aktivnih klijenata`} />
+        <Stat label="Ugovoreni mesečni retaineri" value={eur(mrr)} hint={plural(active.length, "aktivan klijent", "aktivna klijenta", "aktivnih klijenata")} />
         <Stat label="Pipeline" value={pipeline.length} hint="potencijalnih klijenata" />
         <Stat label="Neplaćeno" value={eur(unpaid.reduce((s, i) => s + Number(i.amount), 0))} hint={`${unpaid.length} faktura`} />
         <Stat label="Istorijski ROAS · prodaja" value={roas} hint={`${eur(spend)} potrošeno`} />

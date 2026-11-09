@@ -105,3 +105,46 @@ export const reportFields: Field[] = [
   ...[{name:"spend",label:"Potrošnja (€)"},{name:"revenue",label:"Prihod (€)"},{name:"purchases",label:"Kupovine"},{name:"leads",label:"Leadovi"},{name:"qualified_leads",label:"Kvalifikovani leadovi"},{name:"booked_calls",label:"Zakazani pozivi"},{name:"sales",label:"Prodaje"}].map((f): Field => ({...f,type:"number",half:true})),
   { name: "data_source", label: "Izvor podataka", required: true },
 ];
+
+export const packageFields: Field[] = [
+  { name: "pkg_video", label: "Video oglasa mesečno", type: "number", half: true },
+  { name: "pkg_static", label: "Statičnih oglasa mesečno", type: "number", half: true },
+  { name: "pkg_other", label: "Drugih kreativa", type: "number", half: true },
+  { name: "pkg_reports", label: "Izveštaja", type: "number", half: true },
+  { name: "pkg_calls", label: "Konsultacija / poziva", type: "number", half: true },
+  { name: "pkg_extra_qty", label: "Dodatna stavka — količina", type: "number", half: true },
+  { name: "pkg_extra_name", label: "Dodatna stavka — naziv" },
+];
+
+export const ACTIVITY_KINDS = [
+  { value: "call", label: "Poziv" }, { value: "meeting", label: "Sastanak" }, { value: "email", label: "Email" },
+  { value: "message", label: "Poruka" }, { value: "note", label: "Beleška" },
+];
+export const activityFields: Field[] = [
+  { name: "activity_date", label: "Datum", type: "date", required: true, half: true },
+  { name: "kind", label: "Vrsta", type: "select", options: ACTIVITY_KINDS, half: true },
+  { name: "responsible_person", label: "Odgovorna osoba" },
+  { name: "summary", label: "Kratak sadržaj", type: "textarea", required: true },
+  { name: "decision", label: "Dogovorena odluka", type: "textarea" },
+  { name: "next_step", label: "Sledeći korak", half: true },
+  { name: "next_contact_date", label: "Datum sledećeg kontakta", type: "date", half: true },
+];
+
+export const FREQUENCIES = [ { value: "none", label: "Ne ponavlja se" }, { value: "weekly", label: "Nedeljno" }, { value: "monthly", label: "Mesečno" } ];
+export const recurringFields: Field[] = [
+  { name: "title", label: "Zadatak", required: true },
+  { name: "frequency", label: "Ponavljanje", type: "select", options: FREQUENCIES, half: true },
+  { name: "priority", label: "Prioritet", type: "select", options: PRIORITIES, half: true },
+  { name: "start_date", label: "Datum početka (dan u nedelji/mesecu)", type: "date", required: true, half: true },
+  { name: "end_date", label: "Datum završetka (opciono)", type: "date", half: true },
+  { name: "client_id", label: "Klijent", type: "client" },
+  { name: "responsible_person", label: "Odgovorna osoba", half: true },
+  { name: "due_offset_days", label: "Rok: dana posle pojave", type: "number", half: true },
+];
+
+export const monthFields: Field[] = [
+  { name: "planned_hours", label: "Planirani sati", type: "number", half: true },
+  { name: "actual_hours", label: "Stvarni sati", type: "number", half: true },
+  { name: "external_cost", label: "Spoljni trošak (€)", type: "number", half: true },
+  { name: "extra_delivered", label: "Dodatna stavka isporučeno (ručno)", type: "number", half: true },
+];

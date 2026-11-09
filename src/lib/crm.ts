@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as unknown as SupabaseClient<any>;
 
-export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks" | "calendar_events" | "campaign_reports";
+export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks" | "calendar_events" | "campaign_reports" | "client_activities" | "client_months" | "recurring_tasks";
 export type Row<T extends TableName> = Database["public"]["Tables"][T]["Row"];
 export type Insert<T extends TableName> = Database["public"]["Tables"][T]["Insert"];
 
@@ -153,3 +153,24 @@ export function useBillRetainers() {
     onError: (e: Error) => toast.error(e.message),
   });
 }
+
+export function useGenerateRecurring() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await db.rpc("generate_recurring_tasks");
+      if (error) throw error;
+      return Number(data);
+    },
+    onSuccess: (n) => {
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+      toast.success(n ? `Generisano obaveza: ${n}` : "Sve obaveze za ovaj period već postoje.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export const plural = (n: number, one: string, few: string, many: string) => {
+  const m10 = n % 10, m100 = n % 100;
+  return `${n} ${m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many}`;
+};

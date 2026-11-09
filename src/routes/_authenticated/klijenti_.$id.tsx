@@ -10,6 +10,7 @@ import {
   campaignMetrics, eur, fmtDate, labelOf, useSave, useRows,
 } from "@/lib/crm";
 
+import { Activities, DeliveryAndProfit, Onboarding } from "@/components/ClientOps";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/_authenticated/klijenti_/$id")({
@@ -76,6 +77,9 @@ function ClientDetail() {
       {client.notes && <p className="mt-6 whitespace-pre-wrap rounded-xl border bg-card p-5 text-sm">{client.notes}</p>}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <DeliveryAndProfit client={client} />
+        <Activities client={client} />
+        <Onboarding client={client} />
         <Section title="Kreative" onAdd={() => cr.create({ client_id: id })}>
           {creatives.map((c) => (
             <RowItem key={c.id} onClick={() => cr.edit(c)} left={c.title} mid={labelOf(CREATIVE_KINDS, c.kind)} right={labelOf(CREATIVE_STATUSES, c.production_status)} />

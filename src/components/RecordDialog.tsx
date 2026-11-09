@@ -23,9 +23,11 @@ type Props = {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   initial?: (Record<string, unknown> & { id?: string | undefined }) | undefined;
+  /** Vrednosti koje se uvek upisuju (npr. client_id) bez polja u formi. */
+  fixed?: Record<string, unknown>;
 };
 
-export function RecordDialog({ table, title, fields, open, onOpenChange, initial }: Props) {
+export function RecordDialog({ table, title, fields, open, onOpenChange, initial, fixed }: Props) {
   const save = useSave(table);
   const clients = useRows("clients");
   const campaigns = useRows("campaigns");
@@ -51,6 +53,7 @@ export function RecordDialog({ table, title, fields, open, onOpenChange, initial
       if (f.type === "number") out[f.name] = v === "" || v == null ? 0 : Number(v);
       else out[f.name] = v === "" ? null : v;
     }
+    if (fixed) Object.assign(out, fixed);
     if (table === "calendar_events" && String(out["end_time"]) <= String(out["start_time"])) {
       toast.error("Završetak mora biti posle početka.");
       return;

@@ -182,6 +182,110 @@ export type Database = {
           },
         ]
       }
+      client_activities: {
+        Row: {
+          activity_date: string
+          client_id: string
+          created_at: string
+          decision: string | null
+          id: string
+          kind: string
+          next_contact_date: string | null
+          next_step: string | null
+          responsible_person: string | null
+          summary: string
+          task_id: string | null
+          user_id: string
+        }
+        Insert: {
+          activity_date?: string
+          client_id: string
+          created_at?: string
+          decision?: string | null
+          id?: string
+          kind?: string
+          next_contact_date?: string | null
+          next_step?: string | null
+          responsible_person?: string | null
+          summary: string
+          task_id?: string | null
+          user_id?: string
+        }
+        Update: {
+          activity_date?: string
+          client_id?: string
+          created_at?: string
+          decision?: string | null
+          id?: string
+          kind?: string
+          next_contact_date?: string | null
+          next_step?: string | null
+          responsible_person?: string | null
+          summary?: string
+          task_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_activities_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_activities_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_months: {
+        Row: {
+          actual_hours: number
+          client_id: string
+          created_at: string
+          external_cost: number
+          extra_delivered: number
+          id: string
+          month: string
+          planned_hours: number
+          user_id: string
+        }
+        Insert: {
+          actual_hours?: number
+          client_id: string
+          created_at?: string
+          external_cost?: number
+          extra_delivered?: number
+          id?: string
+          month: string
+          planned_hours?: number
+          user_id?: string
+        }
+        Update: {
+          actual_hours?: number
+          client_id?: string
+          created_at?: string
+          external_cost?: number
+          extra_delivered?: number
+          id?: string
+          month?: string
+          planned_hours?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_months_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           ad_budget: number | null
@@ -201,7 +305,15 @@ export type Database = {
           next_contact_date: string | null
           next_step: string | null
           notes: string | null
+          onboarding: Json
           phone: string | null
+          pkg_calls: number
+          pkg_extra_name: string | null
+          pkg_extra_qty: number
+          pkg_other: number
+          pkg_reports: number
+          pkg_static: number
+          pkg_video: number
           primary_kpi: string | null
           resources_link: string | null
           responsible_person: string | null
@@ -227,7 +339,15 @@ export type Database = {
           next_contact_date?: string | null
           next_step?: string | null
           notes?: string | null
+          onboarding?: Json
           phone?: string | null
+          pkg_calls?: number
+          pkg_extra_name?: string | null
+          pkg_extra_qty?: number
+          pkg_other?: number
+          pkg_reports?: number
+          pkg_static?: number
+          pkg_video?: number
           primary_kpi?: string | null
           resources_link?: string | null
           responsible_person?: string | null
@@ -253,7 +373,15 @@ export type Database = {
           next_contact_date?: string | null
           next_step?: string | null
           notes?: string | null
+          onboarding?: Json
           phone?: string | null
+          pkg_calls?: number
+          pkg_extra_name?: string | null
+          pkg_extra_qty?: number
+          pkg_other?: number
+          pkg_reports?: number
+          pkg_static?: number
+          pkg_video?: number
           primary_kpi?: string | null
           resources_link?: string | null
           responsible_person?: string | null
@@ -270,6 +398,7 @@ export type Database = {
           brief: string | null
           campaign_id: string | null
           client_id: string | null
+          completed_date: string | null
           created_at: string
           due_date: string | null
           hook: string | null
@@ -292,6 +421,7 @@ export type Database = {
           brief?: string | null
           campaign_id?: string | null
           client_id?: string | null
+          completed_date?: string | null
           created_at?: string
           due_date?: string | null
           hook?: string | null
@@ -314,6 +444,7 @@ export type Database = {
           brief?: string | null
           campaign_id?: string | null
           client_id?: string | null
+          completed_date?: string | null
           created_at?: string
           due_date?: string | null
           hook?: string | null
@@ -394,6 +525,56 @@ export type Database = {
           },
         ]
       }
+      recurring_tasks: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          due_offset_days: number
+          end_date: string | null
+          frequency: string
+          id: string
+          priority: string
+          responsible_person: string | null
+          start_date: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          due_offset_days?: number
+          end_date?: string | null
+          frequency?: string
+          id?: string
+          priority?: string
+          responsible_person?: string | null
+          start_date?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          due_offset_days?: number
+          end_date?: string | null
+          frequency?: string
+          id?: string
+          priority?: string
+          responsible_person?: string | null
+          start_date?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_tasks_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           client_id: string | null
@@ -401,7 +582,9 @@ export type Database = {
           done: boolean
           due_date: string | null
           id: string
+          period_key: string | null
           priority: string
+          recurring_id: string | null
           responsible_person: string | null
           status: string
           title: string
@@ -413,7 +596,9 @@ export type Database = {
           done?: boolean
           due_date?: string | null
           id?: string
+          period_key?: string | null
           priority?: string
+          recurring_id?: string | null
           responsible_person?: string | null
           status?: string
           title: string
@@ -425,7 +610,9 @@ export type Database = {
           done?: boolean
           due_date?: string | null
           id?: string
+          period_key?: string | null
           priority?: string
+          recurring_id?: string | null
           responsible_person?: string | null
           status?: string
           title?: string
@@ -439,6 +626,13 @@ export type Database = {
             referencedRelation: "clients"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "tasks_recurring_id_fkey"
+            columns: ["recurring_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_tasks"
+            referencedColumns: ["id"]
+          },
         ]
       }
     }
@@ -447,6 +641,7 @@ export type Database = {
     }
     Functions: {
       bill_monthly_retainers: { Args: never; Returns: number }
+      generate_recurring_tasks: { Args: never; Returns: number }
     }
     Enums: {
       [_ in never]: never
