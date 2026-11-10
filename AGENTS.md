@@ -16,3 +16,4 @@
 - Collected revenue is grouped from paid invoices by paid_date; a database trigger maintains payment dates, with created_at fallback for legacy invoices whose payment date is unknown.
 - Operational filters and report aggregation use shared browser-safe helpers; reports include only fully contained periods and never incorporate legacy campaign totals.
 - Monthly retainer creation calls the existing transactional billing RPC, never client-side invoice loops, to preserve concurrency-safe deduplication.
+- Creative winners are a filtered view of existing creative records using result_status, preserving one source of truth without duplicate library data.

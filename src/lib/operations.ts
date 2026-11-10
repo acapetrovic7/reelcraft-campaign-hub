@@ -1,5 +1,9 @@
 import { belgradeToday, type Row } from "@/lib/crm";
 
+export function winningCreatives<T extends { result_status: string }>(creatives: T[]) {
+  return creatives.filter((creative) => creative.result_status === "winner");
+}
+
 export type TaskFilter = "open" | "today" | "overdue" | "waiting_client" | "done";
 export function taskMatches(task: Pick<Row<"tasks">, "status" | "due_date">, filter: TaskFilter, today = belgradeToday()) {
   if (filter === "done") return task.status === "done";

@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { belgradeToday, campaignMetrics, type Row } from "@/lib/crm";
-import { contractedRetainers, reportTotals, reportsInPeriod, taskMatches } from "@/lib/operations";
+import { contractedRetainers, reportTotals, reportsInPeriod, taskMatches, winningCreatives } from "@/lib/operations";
 import { calendarItems, monthlyRevenue } from "@/lib/agency";
 import { readFileSync } from "node:fs";
 
 describe("agency operational rules", () => {
+  it("the winners library includes only manually marked Winner creatives", () => {
+    const winner = { id: "winner", result_status: "winner", hook: "Ugao", winner_reason: "Najbolji rezultat" };
+    expect(winningCreatives([winner, { ...winner, id: "meets", result_status: "meets" }, { ...winner, id: "testing", result_status: "insufficient" }])).toEqual([winner]);
+  });
   it("uses Belgrade day across UTC midnight", () => {
     expect(belgradeToday(new Date("2026-11-07T23:30:00Z"))).toBe("2026-11-08");
   });

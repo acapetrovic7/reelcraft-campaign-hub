@@ -21,3 +21,7 @@
 - [x] Update tasks, leads, creatives and client forms and lists.
 - [x] Update dashboard, calendar views/filtering, invoices and mobile navigation.
 - [x] Verify rules and signed-in flows; preserve actual records and report limitations.
+
+# Creative winners library
+- [x] Add Pobednici view with existing client/type/person filters, hook and reason.
+- [x] Verify winner filtering with tests and signed-in desktop/mobile view; account currently has no Winner records, so populated cards remain unverified with real data.
