@@ -16,8 +16,8 @@
 - [x] Verify rules, signed-in flows and layout.
 
 # Agency operational improvements
-- [ ] Resume unfinished operational improvements from the previous session, including calendar view switching.
-- [ ] Add compatible operational fields, period reports and duplicate-safe retainers.
-- [ ] Update tasks, leads, creatives and client forms and lists.
-- [ ] Update dashboard, calendar views/filtering, invoices and mobile navigation.
-- [ ] Verify rules and signed-in flows; preserve actual records and report limitations.
+- [x] Resume unfinished operational improvements from the previous session, including calendar view switching.
+- [x] Add compatible operational fields, period reports and duplicate-safe retainers.
+- [x] Update tasks, leads, creatives and client forms and lists.
+- [x] Update dashboard, calendar views/filtering, invoices and mobile navigation.
+- [x] Verify rules and signed-in flows; preserve actual records and report limitations.

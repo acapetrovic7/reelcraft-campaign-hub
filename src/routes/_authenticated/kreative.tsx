@@ -29,7 +29,9 @@ function Creatives() {
   const dlg = useDialog();
   const [client, setClient] = useState("");
   const [kind, setKind] = useState("");
-  const items = data.filter((c) => (!client || c.client_id === client) && (!kind || c.kind === kind));
+  const [person, setPerson] = useState("");
+  const people = [...new Set(data.map((c) => c.responsible_person).filter(Boolean))] as string[];
+  const items = data.filter((c) => (!client || c.client_id === client) && (!kind || c.kind === kind) && (!person || c.responsible_person === person));
 
   return (
     <div>
@@ -46,6 +48,10 @@ function Creatives() {
         <select value={kind} onChange={(e) => setKind(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
           <option value="">Svi tipovi</option>
           {CREATIVE_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+        </select>
+        <select aria-label="Osoba" value={person} onChange={(e) => setPerson(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+          <option value="">Sve osobe</option>
+          {people.map((p) => <option key={p}>{p}</option>)}
         </select>
       </div>
       <Board
