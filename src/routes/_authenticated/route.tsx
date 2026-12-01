@@ -37,28 +37,28 @@ function Shell() {
       <aside className="z-10 flex shrink-0 flex-col border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-[254px] md:border-b-0 md:border-r">
         <Link to="/pregled" className="flex items-center gap-3 border-b px-5 py-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-input bg-secondary"><Aperture className="h-6 w-6 text-primary" /></div>
-          <div><span className="font-display text-base font-bold">CopyPaste Media</span><p className="mt-0.5 text-xs text-muted-foreground">AdDesk CRM</p></div>
+          <div><span className="font-display text-base font-bold">CopyPaste Media</span><p className="mt-0.5 text-xs text-sidebar-foreground/70">AdDesk CRM</p></div>
         </Link>
-        <div className="hidden px-6 pb-3 pt-7 text-xs text-muted-foreground md:block">RADNI PROSTOR</div>
-        <Button variant="ghost" className="mx-3 my-2 justify-start md:hidden" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu /> Meni</Button>
+        <div className="hidden px-6 pb-3 pt-7 text-xs text-sidebar-foreground/70 md:block">RADNI PROSTOR</div>
+        <Button variant="ghost" className="mx-3 my-2 justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:hidden" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu /> Meni</Button>
         <nav aria-label="Glavna navigacija" className={`${menuOpen ? "flex" : "hidden"} flex-col gap-1 px-3 py-3 md:flex md:py-0`}>
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
               onClick={() => setMenuOpen(false)}
-              className="flex shrink-0 items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-              activeProps={{ className: "glass-nav-active border-border text-primary font-medium" }}
+              className="flex shrink-0 items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm text-sidebar-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              activeProps={{ className: "glass-nav-active border-sidebar-border text-sidebar-foreground font-medium" }}
             >
               <Icon className="h-4 w-4" />
               {label}
-              {counts[to] !== undefined && <span className="ml-auto hidden rounded-md bg-secondary px-1.5 text-xs tabular-nums md:block">{counts[to]}</span>}
+              {counts[to] !== undefined && <span className="ml-auto hidden rounded-md bg-sidebar-foreground/20 px-1.5 text-xs tabular-nums text-sidebar-foreground md:block">{counts[to]}</span>}
             </Link>
           ))}
         </nav>
-        <div className="mt-auto hidden border-t p-4 md:block">
-          <div className="mb-4 flex items-center gap-3 px-2"><span className="flex h-8 w-8 items-center justify-center rounded-full border bg-secondary text-sm font-medium">A</span><div><p className="text-sm">Moj radni prostor</p><p className="mt-1 text-xs text-muted-foreground">AdDesk · Agencija</p></div></div>
-          <Button variant="ghost" className="w-full justify-start text-muted-foreground" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}><LogOut /> Odjava</Button>
+        <div className="mt-auto hidden border-t border-sidebar-border p-4 md:block">
+          <div className="mb-4 flex items-center gap-3 px-2"><span className="flex h-8 w-8 items-center justify-center rounded-full border border-sidebar-border bg-sidebar-accent text-sm font-medium text-sidebar-foreground">A</span><div><p className="text-sm">Moj radni prostor</p><p className="mt-1 text-xs text-sidebar-foreground/70">AdDesk · Agencija</p></div></div>
+          <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); }}><LogOut /> Odjava</Button>
         </div>
       </aside>
       <div className="min-w-0 flex-1 md:p-3 md:pl-0"><div className="sakani-panel">
