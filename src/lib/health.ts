@@ -1,7 +1,8 @@
 import { belgradeToday, type Row } from "@/lib/crm";
 
 export type Health = "red" | "yellow" | "green" | "missing";
-export const HEALTH_LABEL: Record<Health, string> = { red: "Crveno", yellow: "Žuto", green: "Zeleno", missing: "Nedostaju podaci" };
+export const HEALTH_LABEL: Record<Health, string> = { red: "Hitno", yellow: "Traži pažnju", green: "U redu", missing: "Dopuni podatke" }
+export const HEALTH_ORDER: Record<Health, number> = { red: 0, yellow: 1, missing: 2, green: 3 };;
 
 type C = Pick<Row<"clients">, "id" | "pkg_video" | "pkg_static" | "pkg_other" | "pkg_reports" | "pkg_calls" | "pkg_extra_qty" | "pkg_extra_name">;
 type Cr = Pick<Row<"creatives">, "client_id" | "kind" | "production_status" | "completed_date">;
@@ -37,16 +38,13 @@ export function deliveryLagging(lines: DeliveryLine[], today = belgradeToday()) 
 }
 
 export type HealthInput = {
-  client: Pick<Row<"clients">, "id" | "responsible_person" | "primary_kpi" | "kpi_target" | "next_contact_date">;
+  client: Pick<Row<"clients">, "id" | "next_step" | "next_contact_date">;
   tasks: Pick<Row<"tasks">, "client_id" | "status" | "due_date" | "priority">[];
   invoices: Pick<Row<"invoices">, "client_id" | "status" | "due_date">[];
   creatives: Pick<Row<"creatives">, "client_id" | "production_status">[];
-  campaigns: Camp[];
-  reports: Pick<Row<"campaign_reports">, "campaign_id" | "updated_at">[];
-  lagging?: DeliveryLine[];
   today?: string;
 };
-export function clientHealth({ client, tasks, invoices, creatives, campaigns, reports, lagging = [], today = belgradeToday() }: HealthInput) {
+export function clientHealth({ client, tasks, invoices, creatives, today = belgradeToday() }: HealthInput) {
   const red: string[] = [], yellow: string[] = [];
   const late = tasks.filter((t) => t.client_id === client.id && t.status !== "done" && !!t.due_date && t.due_date < today);
   const overdueInv = invoices.filter((i) => i.client_id === client.id && i.status === "unpaid" && !!i.due_date && i.due_date < today);
@@ -57,13 +55,9 @@ export function clientHealth({ client, tasks, invoices, creatives, campaigns, re
   if (client.next_contact_date && client.next_contact_date < today) yellow.push("Kasni kontakt");
   const review = creatives.filter((c) => c.client_id === client.id && c.production_status === "review").length;
   if (review) yellow.push(`Kreative na odobrenju (${review})`);
-  const campIds = new Set(campaigns.filter((c) => c.client_id === client.id).map((c) => c.id));
-  const weekAgo = new Date(Date.parse(today + "T12:00:00Z") - 7 * 864e5).toISOString().slice(0, 10);
-  if (!reports.some((r) => campIds.has(r.campaign_id) && r.updated_at.slice(0, 10) >= weekAgo)) yellow.push("Nema izveštaja kampanje u poslednjih 7 dana");
-  for (const l of lagging) yellow.push(`Isporuka zaostaje: ${l.label} ${l.done}/${l.target}`);
-  const missing = [!client.responsible_person && "odgovorna osoba", !client.primary_kpi && "primarni KPI", client.kpi_target == null && "cilj KPI"].filter(Boolean) as string[];
+  const missing = [!client.next_step && "sledeći korak", !client.next_contact_date && "datum kontakta"].filter(Boolean) as string[];
   const status: Health = red.length ? "red" : yellow.length ? "yellow" : missing.length ? "missing" : "green";
-  const reasons = status === "red" ? [...red, ...yellow] : status === "yellow" ? yellow : status === "missing" ? [`Nedostaje: ${missing.join(", ")}`] : ["Bez upozorenja"];
+  const reasons = status === "red" ? [...red, ...yellow] : status === "yellow" ? yellow : status === "missing" ? [`Nedostaje: ${missing.join(", ")}`] : ["Nema upozorenja"];
   return { status, reasons, lateTasks: late.length, review };
 }
 

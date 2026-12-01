@@ -3,8 +3,21 @@ import { belgradeToday, campaignMetrics, type Row } from "@/lib/crm";
 import { contractedRetainers, reportTotals, reportsInPeriod, taskMatches, winningCreatives } from "@/lib/operations";
 import { calendarItems, monthlyRevenue } from "@/lib/agency";
 import { readFileSync } from "node:fs";
+import { clientHealth } from "@/lib/health";
 
 describe("agency operational rules", () => {
+  it("client status follows Hitno / Traži pažnju / Dopuni podatke / U redu rules", () => {
+    const today = "2026-12-10";
+    const client = { id: "c", next_step: "Poziv", next_contact_date: "2026-12-12" };
+    const base = { client, tasks: [], invoices: [], creatives: [], today };
+    expect(clientHealth(base).status).toBe("green");
+    expect(clientHealth({ ...base, tasks: [{ client_id: "c", status: "open", due_date: "2026-12-01", priority: "high" }] }).status).toBe("red");
+    expect(clientHealth({ ...base, invoices: [{ client_id: "c", status: "unpaid", due_date: "2026-12-01" }] }).status).toBe("red");
+    expect(clientHealth({ ...base, tasks: [{ client_id: "c", status: "open", due_date: "2026-12-01", priority: "medium" }] }).status).toBe("yellow");
+    expect(clientHealth({ ...base, creatives: [{ client_id: "c", production_status: "review" }] }).status).toBe("yellow");
+    expect(clientHealth({ ...base, client: { ...client, next_contact_date: "2026-12-01" } }).status).toBe("yellow");
+    expect(clientHealth({ ...base, client: { ...client, next_step: null } }).status).toBe("missing");
+  });
   it("the winners library includes only manually marked Winner creatives", () => {
     const winner = { id: "winner", result_status: "winner", hook: "Ugao", winner_reason: "Najbolji rezultat" };
     expect(winningCreatives([winner, { ...winner, id: "meets", result_status: "meets" }, { ...winner, id: "testing", result_status: "insufficient" }])).toEqual([winner]);
