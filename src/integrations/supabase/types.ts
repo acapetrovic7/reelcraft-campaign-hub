@@ -14,18 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      agency_settings: {
-        Row: { created_at: string; hourly_cost: number; id: string; invoice_due_days: number; target_margin_pct: number; user_id: string }
-        Insert: { created_at?: string; hourly_cost?: number; id?: string; invoice_due_days?: number; target_margin_pct?: number; user_id?: string }
-        Update: { created_at?: string; hourly_cost?: number; id?: string; invoice_due_days?: number; target_margin_pct?: number; user_id?: string }
-        Relationships: []
-      }
-      client_stage_history: {
-        Row: { archived: boolean; changed_at: string; created_at: string; client_id: string; from_stage: string | null; id: string; monthly_fee: number; to_stage: string; user_id: string }
-        Insert: { archived?: boolean; changed_at?: string; created_at?: string; client_id: string; from_stage?: string | null; id?: string; monthly_fee?: number; to_stage: string; user_id?: string }
-        Update: { archived?: boolean; changed_at?: string; created_at?: string; client_id?: string; from_stage?: string | null; id?: string; monthly_fee?: number; to_stage?: string; user_id?: string }
-        Relationships: []
-      }
       calendar_events: {
         Row: {
           client_id: string | null
@@ -40,6 +28,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -94,6 +83,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           booked_calls?: number
           campaign_id: string
@@ -154,6 +144,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -209,6 +200,7 @@ export type Database = {
           task_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string
           client_id: string
@@ -266,6 +258,7 @@ export type Database = {
           planned_hours: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actual_hours?: number
           client_id: string
@@ -300,13 +293,6 @@ export type Database = {
       }
       clients: {
         Row: {
-          package: string
-          contract_start: string | null
-          contract_end: string | null
-          notice_days: number
-          churned_at: string | null
-          churn_reason: string | null
-          satisfaction: number | null
           ad_budget: number | null
           archived: boolean
           business_type: string
@@ -324,7 +310,7 @@ export type Database = {
           next_contact_date: string | null
           next_step: string | null
           notes: string | null
-          onboarding: Json
+          onboarding: NonNullable<Json>
           phone: string | null
           pkg_calls: number
           pkg_extra_name: string | null
@@ -340,14 +326,8 @@ export type Database = {
           stage: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          package?: string
-          contract_start?: string | null
-          contract_end?: string | null
-          notice_days?: number
-          churned_at?: string | null
-          churn_reason?: string | null
-          satisfaction?: number | null
           ad_budget?: number | null
           archived?: boolean
           business_type?: string
@@ -365,7 +345,7 @@ export type Database = {
           next_contact_date?: string | null
           next_step?: string | null
           notes?: string | null
-          onboarding?: Json
+          onboarding?: NonNullable<Json>
           phone?: string | null
           pkg_calls?: number
           pkg_extra_name?: string | null
@@ -382,13 +362,6 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          package?: string
-          contract_start?: string | null
-          contract_end?: string | null
-          notice_days?: number
-          churned_at?: string | null
-          churn_reason?: string | null
-          satisfaction?: number | null
           ad_budget?: number | null
           archived?: boolean
           business_type?: string
@@ -406,7 +379,7 @@ export type Database = {
           next_contact_date?: string | null
           next_step?: string | null
           notes?: string | null
-          onboarding?: Json
+          onboarding?: NonNullable<Json>
           phone?: string | null
           pkg_calls?: number
           pkg_extra_name?: string | null
@@ -426,20 +399,6 @@ export type Database = {
       }
       creatives: {
         Row: {
-          approval_status: string
-          approval_sent_at: string | null
-          approved_at: string | null
-          revision_count: number
-          hook_type: string | null
-          parent_creative_id: string | null
-          test_spend: number | null
-          test_cpa: number | null
-          test_roas: number | null
-          hook_rate: number | null
-          hold_rate: number | null
-          ctr: number | null
-          plan_month: string | null
-          plan_slot: number | null
           advertising_status: string
           approval_comment: string | null
           brief: string | null
@@ -462,21 +421,8 @@ export type Database = {
           version: string | null
           winner_reason: string | null
         }
+        ComputedFields: never
         Insert: {
-          approval_status?: string
-          approval_sent_at?: string | null
-          approved_at?: string | null
-          revision_count?: number
-          hook_type?: string | null
-          parent_creative_id?: string | null
-          test_spend?: number | null
-          test_cpa?: number | null
-          test_roas?: number | null
-          hook_rate?: number | null
-          hold_rate?: number | null
-          ctr?: number | null
-          plan_month?: string | null
-          plan_slot?: number | null
           advertising_status?: string
           approval_comment?: string | null
           brief?: string | null
@@ -500,20 +446,6 @@ export type Database = {
           winner_reason?: string | null
         }
         Update: {
-          approval_status?: string
-          approval_sent_at?: string | null
-          approved_at?: string | null
-          revision_count?: number
-          hook_type?: string | null
-          parent_creative_id?: string | null
-          test_spend?: number | null
-          test_cpa?: number | null
-          test_roas?: number | null
-          hook_rate?: number | null
-          hold_rate?: number | null
-          ctr?: number | null
-          plan_month?: string | null
-          plan_slot?: number | null
           advertising_status?: string
           approval_comment?: string | null
           brief?: string | null
@@ -555,8 +487,6 @@ export type Database = {
       }
       invoices: {
         Row: {
-          invoice_number: string | null
-          currency: string
           amount: number
           client_id: string | null
           created_at: string
@@ -568,9 +498,8 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          invoice_number?: string | null
-          currency?: string
           amount?: number
           client_id?: string | null
           created_at?: string
@@ -583,8 +512,6 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          invoice_number?: string | null
-          currency?: string
           amount?: number
           client_id?: string | null
           created_at?: string
@@ -620,6 +547,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -658,7 +586,6 @@ export type Database = {
       }
       tasks: {
         Row: {
-          onboarding_item: string | null
           client_id: string | null
           created_at: string
           done: boolean
@@ -672,8 +599,8 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          onboarding_item?: string | null
           client_id?: string | null
           created_at?: string
           done?: boolean
@@ -688,7 +615,6 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          onboarding_item?: string | null
           client_id?: string | null
           created_at?: string
           done?: boolean
@@ -724,13 +650,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      bill_monthly_retainers: { Args: never; Returns: number }
-      generate_recurring_tasks: { Args: never; Returns: number }
-      plan_monthly_creatives: { Args: never; Returns: number }
-      bill_monthly_retainers_for: { Args: { p_user: string }; Returns: number }
-      generate_recurring_tasks_for: { Args: { p_user: string }; Returns: number }
-      plan_monthly_creatives_for: { Args: { p_user: string }; Returns: number }
-      agency_owner_ids: { Args: never; Returns: string[] }
+      bill_monthly_retainers: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      generate_recurring_tasks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
