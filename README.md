@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Reelcraft Campaign Hub
+
+da li mozemo da napravimo neki mali CRM za moju agenciju koja se bavi @connector:meta_ads:"Meta ads" oglasavanjem, radimo tako sto kreiramo od 3-6 VSL reela i onda to optimizujemo zajedno sa static ads i pravimo kampanje uglavnom radimo ecommerce brendove kao i biznise kojima su potrebni leadovi, ali ne iskljucujemo opcije...Potrebno mi je sve sto je potrebno maloj agenciji da bi upotpunila poslovanje. Ako ti treba jos informacija sta hocu kako da izgleda slobodno me pitaj, ali imaj znanja da nisam imao crm do sad, koristio sam @connector:notion:"Notion" ali ne dovoljno dobro
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://reelcraft-campaign-hub.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/cfc13655-4941-48e5-a0e8-ff090b16fc54).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
