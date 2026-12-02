@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ExternalLink, Plus, Trophy, Columns3, CalendarPlus, Check, RotateCcw, Sparkles } from "lucide-react";
+import { ExternalLink, Plus, Trophy, Columns3, CalendarPlus, Check, RotateCcw, Sparkles, FileText } from "lucide-react";
+import { ScriptDialog, ScriptsView } from "@/components/Scripts";
+import { scriptSeconds } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
 import { Board } from "@/components/Board";
@@ -35,9 +37,10 @@ function Creatives() {
   const [hookType, setHookType] = useState("");
   const plan = usePlanCreatives();
   const clientOf = (id: string | null) => clients.find((x) => x.id === id);
-  const [view, setView] = useState<"production" | "winners">("production");
+  const [view, setView] = useState<"production" | "winners" | "scripts">("production");
+  const [scriptFor, setScriptFor] = useState<(typeof data)[number] | undefined>();
   const people = [...new Set(data.map((c) => c.responsible_person).filter(Boolean))] as string[];
-  const items = data.filter((c) => (!client || c.client_id === client) && (!kind || c.kind === kind) && (!person || c.responsible_person === person));
+  const items = data.filter((c) => !c.is_template).filter((c) => (!client || c.client_id === client) && (!kind || c.kind === kind) && (!person || c.responsible_person === person));
   const winners = winningCreatives(items).filter((c) => !hookType || c.hook_type === hookType);
   const candidates = items.filter((c) => winnerCandidate(c, clientOf(c.client_id)));
 
@@ -55,6 +58,7 @@ function Creatives() {
         <div className="flex gap-1" role="group" aria-label="Prikaz kreativa">
           <Button variant={view === "production" ? "secondary" : "ghost"} aria-pressed={view === "production"} onClick={() => setView("production")}><Columns3 className="h-4 w-4" /> Produkcija</Button>
           <Button variant={view === "winners" ? "secondary" : "ghost"} aria-pressed={view === "winners"} onClick={() => setView("winners")}><Trophy className="h-4 w-4" /> Pobednici ({winners.length})</Button>
+          <Button variant={view === "scripts" ? "secondary" : "ghost"} aria-pressed={view === "scripts"} onClick={() => setView("scripts")}><FileText className="h-4 w-4" /> Skripte</Button>
         </div>
         <select value={client} onChange={(e) => setClient(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
           <option value="">Svi klijenti</option>
@@ -80,7 +84,7 @@ function Creatives() {
           <div className="mt-2 flex flex-wrap gap-2">{candidates.map((c) => <Button key={c.id} size="sm" variant="secondary" onClick={() => dlg.edit({ ...c, result_status: "winner" })}>{c.title}</Button>)}</div>
         </div>
       )}
-      {view === "winners" ? (
+      {view === "scripts" ? <ScriptsView creatives={data} clientFilter={client} /> : view === "winners" ? (
         winners.length === 0 ? <div className="border border-dashed rounded-lg p-10 text-center text-sm text-muted-foreground">Nema pobedničkih kreativa za izabrane filtere.</div> :
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {winners.map((c) => (
@@ -118,6 +122,7 @@ function Creatives() {
             <Button variant="ghost" className="h-auto w-full justify-start whitespace-normal p-0" onClick={() => dlg.edit(c)}>{c.title}</Button>
             <div className="mt-2 flex flex-wrap gap-1 text-xs"><span className="rounded bg-secondary px-2 py-1">{labelOf(ADVERTISING_STATUSES, c.advertising_status)}</span><span className="rounded bg-accent px-2 py-1">{labelOf(RESULT_STATUSES, c.result_status)}</span></div>
             {c.responsible_person && <p className="mt-1 text-xs text-muted-foreground">{c.responsible_person} · v{c.version}</p>}
+            <Button size="sm" variant="ghost" className="mt-1 h-6 px-1 text-xs text-muted-foreground" onClick={(e) => { e.stopPropagation(); setScriptFor(c); }}><FileText className="h-3 w-3" /> {c.script || c.hook ? `Skripta · ~${scriptSeconds(c.hook, c.script, c.cta)} s` : "Napiši skriptu"}</Button>
             {c.approval_status !== "internal" && <p className={`mt-1 text-xs ${c.approval_status === "approved" ? "text-success" : c.approval_status === "changes" ? "text-destructive" : "text-warning"}`}>{labelOf(APPROVAL_STATUSES, c.approval_status)}{c.approval_status === "sent" && c.approval_sent_at ? ` · ${fmtDate(c.approval_sent_at)}` : ""}{c.revision_count > 0 ? ` · ${c.revision_count}. runda izmena` : ""}</p>}
             {c.production_status === "review" && (
               <div className="mt-2 flex gap-1">
@@ -141,6 +146,7 @@ function Creatives() {
         )}
       />}
       <RecordDialog table="creatives" title="kreativa" fields={creativeFields} {...dlg} />
+      <ScriptDialog open={!!scriptFor} onOpenChange={(o) => !o && setScriptFor(undefined)} creative={scriptFor} />
     </div>
   );
 }

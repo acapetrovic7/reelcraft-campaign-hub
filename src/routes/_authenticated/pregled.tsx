@@ -3,6 +3,7 @@ import { PageHeader, Stat } from "@/components/PageHeader";
 import { belgradeToday, campaignMetrics, eur, fmtDate, isOverdue, labelOf, CREATIVE_STATUSES, useRows, useSave, plural } from "@/lib/crm";
 import { ClientHealthBlock } from "@/components/ClientHealth";
 import { RetentionBlock } from "@/components/RetentionBlock";
+import { TodayContacts } from "@/components/Followup";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Plus, Clapperboard, CheckSquare, Megaphone } from "lucide-react";
@@ -46,7 +47,7 @@ function Dashboard() {
   const spend = salesCampaigns.reduce((s, c) => s + Number(c.spend), 0);
   const revenue = salesCampaigns.reduce((s, c) => s + Number(c.revenue), 0);
   const roas = spend > 0 ? (revenue / spend).toFixed(2) + "x" : "—";
-  const inProd = creatives.filter((c) => ["idea", "script", "shooting", "editing", "review"].includes(c.production_status));
+  const inProd = creatives.filter((c) => !c.is_template && ["idea", "script", "shooting", "editing", "review"].includes(c.production_status));
   const openTasks = tasks.filter((t) => !t.done).sort((a, b) => (a.due_date ?? "9").localeCompare(b.due_date ?? "9"));
   const clientName = (id: string | null) => clients.find((c) => c.id === id)?.name;
 
@@ -61,6 +62,7 @@ function Dashboard() {
         <Link to="/zadaci" className="text-warning">Onboarding otvoren: {tasks.filter((t) => !t.done && t.onboarding_item).length}</Link>
         <Link to="/fakture" className="text-destructive">Dospelo neplaćeno: {unpaid.filter((i) => isOverdue(i.due_date)).length}</Link>
       </div></section>
+      <TodayContacts />
       <ClientHealthBlock />
       <RetentionBlock />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

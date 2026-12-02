@@ -1,4 +1,5 @@
 import type { Field } from "@/components/RecordDialog";
+import { CONTACT_CHANNELS } from "@/lib/content";
 import {
   BUSINESS_TYPES,
   CAMPAIGN_OBJECTIVES,
@@ -17,6 +18,8 @@ export const clientFields: Field[] = [
   { name: "phone", label: "Telefon", half: true },
   { name: "email", label: "Email", half: true },
   { name: "source", label: "Izvor (preporuka, IG, cold...)", half: true },
+  { name: "contact_channel", label: "Kanal kontakta", type: "select", options: CONTACT_CHANNELS, half: true },
+  { name: "followup_count", label: "Broj javljanja (follow-up)", type: "number", half: true },
   { name: "business_type", label: "Tip biznisa", type: "select", options: BUSINESS_TYPES, half: true },
   { name: "stage", label: "Faza", type: "select", options: CLIENT_STAGES, half: true },
   { name: "package", label: "Paket", type: "select", options: PACKAGES, half: true },

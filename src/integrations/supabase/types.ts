@@ -366,6 +366,8 @@ export type Database = {
       }
       clients: {
         Row: {
+          contact_channel: string | null
+          followup_count: number
           ad_budget: number | null
           archived: boolean
           business_type: string
@@ -408,6 +410,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          contact_channel?: string | null
+          followup_count?: number
           ad_budget?: number | null
           archived?: boolean
           business_type?: string
@@ -449,6 +453,8 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          contact_channel?: string | null
+          followup_count?: number
           ad_budget?: number | null
           archived?: boolean
           business_type?: string
@@ -493,6 +499,9 @@ export type Database = {
       }
       creatives: {
         Row: {
+          script: string | null
+          cta: string | null
+          is_template: boolean
           advertising_status: string
           approval_comment: string | null
           approval_sent_at: string | null
@@ -531,6 +540,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          script?: string | null
+          cta?: string | null
+          is_template?: boolean
           advertising_status?: string
           approval_comment?: string | null
           approval_sent_at?: string | null
@@ -568,6 +580,9 @@ export type Database = {
           winner_reason?: string | null
         }
         Update: {
+          script?: string | null
+          cta?: string | null
+          is_template?: boolean
           advertising_status?: string
           approval_comment?: string | null
           approval_sent_at?: string | null
