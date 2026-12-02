@@ -8,6 +8,7 @@ import {
   CREATIVE_STATUSES,
   INVOICE_STATUSES,
   PRIORITIES, TASK_STATUSES, ADVERTISING_STATUSES, RESULT_STATUSES,
+  PACKAGES, APPROVAL_STATUSES, HOOK_TYPES, CHURN_REASONS, CURRENCIES,
 } from "@/lib/crm";
 
 export const clientFields: Field[] = [
@@ -18,11 +19,17 @@ export const clientFields: Field[] = [
   { name: "source", label: "Izvor (preporuka, IG, cold...)", half: true },
   { name: "business_type", label: "Tip biznisa", type: "select", options: BUSINESS_TYPES, half: true },
   { name: "stage", label: "Faza", type: "select", options: CLIENT_STAGES, half: true },
-  { name: "monthly_fee", label: "Mesečni retainer (€)", type: "number", half: true },
+  { name: "package", label: "Paket", type: "select", options: PACKAGES, half: true },
+  { name: "monthly_fee", label: "Mesečni retainer (€) — za Custom", type: "number", half: true },
+  { name: "contract_start", label: "Početak saradnje", type: "date", half: true },
+  { name: "contract_end", label: "Ugovor važi do", type: "date", half: true },
+  { name: "notice_days", label: "Otkazni rok (dana)", type: "number", half: true },
+  { name: "satisfaction", label: "Zadovoljstvo klijenta (1–10)", type: "number", nullable: true, half: true },
   { name: "next_step", label: "Sledeći korak" },
   { name: "next_contact_date", label: "Sledeći kontakt", type: "date", half: true },
   { name: "last_contact_date", label: "Poslednji kontakt", type: "date", half: true },
-  { name: "lost_reason", label: "Razlog gubitka" },
+  { name: "lost_reason", label: "Razlog gubitka (lead)" },
+  { name: "churn_reason", label: "Razlog odlaska (klijent)", type: "select", options: CHURN_REASONS, half: true },
   { name: "collaboration_goal", label: "Cilj saradnje" },
   { name: "primary_kpi", label: "Primarni KPI", half: true },
   { name: "kpi_target", label: "Ciljna vrednost KPI", type: "number", half: true },
@@ -40,6 +47,8 @@ export const creativeFields: Field[] = [
   { name: "production_status", label: "Produkcija", type: "select", options: CREATIVE_STATUSES, half: true },
   { name: "advertising_status", label: "Oglašavanje", type: "select", options: ADVERTISING_STATUSES, half: true },
   { name: "result_status", label: "Rezultat", type: "select", options: RESULT_STATUSES, half: true },
+  { name: "approval_status", label: "Odobrenje klijenta", type: "select", options: APPROVAL_STATUSES, half: true },
+  { name: "hook_type", label: "Tip hooka", type: "select", options: HOOK_TYPES, half: true },
   { name: "responsible_person", label: "Odgovorna osoba", half: true },
   { name: "brief", label: "Kratak brief", type: "textarea" },
   { name: "version", label: "Verzija", half: true },
@@ -48,6 +57,12 @@ export const creativeFields: Field[] = [
   { name: "campaign_id", label: "Kampanja", type: "campaign" },
   { name: "meta_ad_reference", label: "Meta Ad ID / link oglasa" },
   { name: "hook", label: "Hook / ugao", type: "textarea" },
+  { name: "test_spend", label: "Test: potrošnja (€)", type: "number", nullable: true, half: true },
+  { name: "test_cpa", label: "Test: CPA / CPL (€)", type: "number", nullable: true, half: true },
+  { name: "test_roas", label: "Test: ROAS", type: "number", nullable: true, half: true },
+  { name: "hook_rate", label: "Hook rate % (3s / impr.)", type: "number", nullable: true, half: true },
+  { name: "hold_rate", label: "Hold rate % (ThruPlay / 3s)", type: "number", nullable: true, half: true },
+  { name: "ctr", label: "CTR %", type: "number", nullable: true, half: true },
   { name: "link", label: "Link (Drive, Frame.io...)", half: true },
   { name: "due_date", label: "Rok", type: "date", half: true },
 ];
@@ -67,6 +82,8 @@ export const campaignFields: Field[] = [
 
 export const invoiceFields: Field[] = [
   { name: "description", label: "Opis", required: true },
+  { name: "invoice_number", label: "Broj fakture (prazno = automatski)", half: true },
+  { name: "currency", label: "Valuta", type: "select", options: CURRENCIES, half: true },
   { name: "client_id", label: "Klijent", type: "client", required: true },
   { name: "amount", label: "Iznos (€)", type: "number", half: true },
   { name: "status", label: "Status", type: "select", options: INVOICE_STATUSES, half: true },
@@ -107,6 +124,8 @@ export const reportFields: Field[] = [
 ];
 
 export const packageFields: Field[] = [
+  { name: "package", label: "Paket (standardni sam postavlja cenu i VSL)", type: "select", options: PACKAGES },
+  { name: "monthly_fee", label: "Mesečni retainer (€) — za Custom", type: "number", half: true },
   { name: "pkg_video", label: "Video oglasa mesečno", type: "number", half: true },
   { name: "pkg_static", label: "Statičnih oglasa mesečno", type: "number", half: true },
   { name: "pkg_other", label: "Drugih kreativa", type: "number", half: true },
@@ -130,7 +149,7 @@ export const activityFields: Field[] = [
   { name: "next_contact_date", label: "Datum sledećeg kontakta", type: "date", half: true },
 ];
 
-export const FREQUENCIES = [ { value: "none", label: "Ne ponavlja se" }, { value: "weekly", label: "Nedeljno" }, { value: "monthly", label: "Mesečno" } ];
+export const FREQUENCIES = [ { value: "none", label: "Ne ponavlja se" }, { value: "daily", label: "Dnevno (radnim danima)" }, { value: "weekly", label: "Nedeljno" }, { value: "monthly", label: "Mesečno" } ];
 export const recurringFields: Field[] = [
   { name: "title", label: "Zadatak", required: true },
   { name: "frequency", label: "Ponavljanje", type: "select", options: FREQUENCIES, half: true },
@@ -147,4 +166,10 @@ export const monthFields: Field[] = [
   { name: "actual_hours", label: "Stvarni sati", type: "number", half: true },
   { name: "external_cost", label: "Spoljni trošak (€)", type: "number", half: true },
   { name: "extra_delivered", label: "Dodatna stavka isporučeno (ručno)", type: "number", half: true },
+];
+
+export const settingsFields: Field[] = [
+  { name: "hourly_cost", label: "Interna cena sata (€) — plata + režija", type: "number", half: true },
+  { name: "target_margin_pct", label: "Ciljna marža (%)", type: "number", half: true },
+  { name: "invoice_due_days", label: "Rok plaćanja retainera (dana)", type: "number", half: true },
 ];

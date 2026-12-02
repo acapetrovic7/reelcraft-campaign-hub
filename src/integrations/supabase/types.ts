@@ -14,6 +14,18 @@ export type Database = {
   }
   public: {
     Tables: {
+      agency_settings: {
+        Row: { created_at: string; hourly_cost: number; id: string; invoice_due_days: number; target_margin_pct: number; user_id: string }
+        Insert: { created_at?: string; hourly_cost?: number; id?: string; invoice_due_days?: number; target_margin_pct?: number; user_id?: string }
+        Update: { created_at?: string; hourly_cost?: number; id?: string; invoice_due_days?: number; target_margin_pct?: number; user_id?: string }
+        Relationships: []
+      }
+      client_stage_history: {
+        Row: { archived: boolean; changed_at: string; created_at: string; client_id: string; from_stage: string | null; id: string; monthly_fee: number; to_stage: string; user_id: string }
+        Insert: { archived?: boolean; changed_at?: string; created_at?: string; client_id: string; from_stage?: string | null; id?: string; monthly_fee?: number; to_stage: string; user_id?: string }
+        Update: { archived?: boolean; changed_at?: string; created_at?: string; client_id?: string; from_stage?: string | null; id?: string; monthly_fee?: number; to_stage?: string; user_id?: string }
+        Relationships: []
+      }
       calendar_events: {
         Row: {
           client_id: string | null
@@ -288,6 +300,13 @@ export type Database = {
       }
       clients: {
         Row: {
+          package: string
+          contract_start: string | null
+          contract_end: string | null
+          notice_days: number
+          churned_at: string | null
+          churn_reason: string | null
+          satisfaction: number | null
           ad_budget: number | null
           archived: boolean
           business_type: string
@@ -322,6 +341,13 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          package?: string
+          contract_start?: string | null
+          contract_end?: string | null
+          notice_days?: number
+          churned_at?: string | null
+          churn_reason?: string | null
+          satisfaction?: number | null
           ad_budget?: number | null
           archived?: boolean
           business_type?: string
@@ -356,6 +382,13 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          package?: string
+          contract_start?: string | null
+          contract_end?: string | null
+          notice_days?: number
+          churned_at?: string | null
+          churn_reason?: string | null
+          satisfaction?: number | null
           ad_budget?: number | null
           archived?: boolean
           business_type?: string
@@ -393,6 +426,20 @@ export type Database = {
       }
       creatives: {
         Row: {
+          approval_status: string
+          approval_sent_at: string | null
+          approved_at: string | null
+          revision_count: number
+          hook_type: string | null
+          parent_creative_id: string | null
+          test_spend: number | null
+          test_cpa: number | null
+          test_roas: number | null
+          hook_rate: number | null
+          hold_rate: number | null
+          ctr: number | null
+          plan_month: string | null
+          plan_slot: number | null
           advertising_status: string
           approval_comment: string | null
           brief: string | null
@@ -416,6 +463,20 @@ export type Database = {
           winner_reason: string | null
         }
         Insert: {
+          approval_status?: string
+          approval_sent_at?: string | null
+          approved_at?: string | null
+          revision_count?: number
+          hook_type?: string | null
+          parent_creative_id?: string | null
+          test_spend?: number | null
+          test_cpa?: number | null
+          test_roas?: number | null
+          hook_rate?: number | null
+          hold_rate?: number | null
+          ctr?: number | null
+          plan_month?: string | null
+          plan_slot?: number | null
           advertising_status?: string
           approval_comment?: string | null
           brief?: string | null
@@ -439,6 +500,20 @@ export type Database = {
           winner_reason?: string | null
         }
         Update: {
+          approval_status?: string
+          approval_sent_at?: string | null
+          approved_at?: string | null
+          revision_count?: number
+          hook_type?: string | null
+          parent_creative_id?: string | null
+          test_spend?: number | null
+          test_cpa?: number | null
+          test_roas?: number | null
+          hook_rate?: number | null
+          hold_rate?: number | null
+          ctr?: number | null
+          plan_month?: string | null
+          plan_slot?: number | null
           advertising_status?: string
           approval_comment?: string | null
           brief?: string | null
@@ -480,6 +555,8 @@ export type Database = {
       }
       invoices: {
         Row: {
+          invoice_number: string | null
+          currency: string
           amount: number
           client_id: string | null
           created_at: string
@@ -492,6 +569,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          invoice_number?: string | null
+          currency?: string
           amount?: number
           client_id?: string | null
           created_at?: string
@@ -504,6 +583,8 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          invoice_number?: string | null
+          currency?: string
           amount?: number
           client_id?: string | null
           created_at?: string
@@ -577,6 +658,7 @@ export type Database = {
       }
       tasks: {
         Row: {
+          onboarding_item: string | null
           client_id: string | null
           created_at: string
           done: boolean
@@ -591,6 +673,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          onboarding_item?: string | null
           client_id?: string | null
           created_at?: string
           done?: boolean
@@ -605,6 +688,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          onboarding_item?: string | null
           client_id?: string | null
           created_at?: string
           done?: boolean
@@ -642,6 +726,11 @@ export type Database = {
     Functions: {
       bill_monthly_retainers: { Args: never; Returns: number }
       generate_recurring_tasks: { Args: never; Returns: number }
+      plan_monthly_creatives: { Args: never; Returns: number }
+      bill_monthly_retainers_for: { Args: { p_user: string }; Returns: number }
+      generate_recurring_tasks_for: { Args: { p_user: string }; Returns: number }
+      plan_monthly_creatives_for: { Args: { p_user: string }; Returns: number }
+      agency_owner_ids: { Args: never; Returns: string[] }
     }
     Enums: {
       [_ in never]: never

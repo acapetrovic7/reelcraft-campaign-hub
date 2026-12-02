@@ -29,6 +29,13 @@
       "when": 1794217339541,
       "tag": "0003_client_health_delivery_recurring_activities",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796256000000,
+      "tag": "0004_retention_automation",
+      "breakpoints": true
     }
   ]
 }

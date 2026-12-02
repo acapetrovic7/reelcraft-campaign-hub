@@ -21,6 +21,7 @@ import { Route as AuthenticatedLeadoviRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPregledRouteImport } from './routes/_authenticated/pregled'
 import { Route as AuthenticatedZadaciRouteImport } from './routes/_authenticated/zadaci'
 import { Route as AuthenticatedKlijentiIdRouteImport } from './routes/_authenticated/klijenti_.$id'
+import { Route as ApiCronDailyRouteImport } from './routes/api/cron/daily'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +82,11 @@ const AuthenticatedKlijentiIdRoute = AuthenticatedKlijentiIdRouteImport.update({
   path: '/klijenti/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiCronDailyRoute = ApiCronDailyRouteImport.update({
+  id: '/api/cron/daily',
+  path: '/api/cron/daily',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/pregled': typeof AuthenticatedPregledRoute
   '/zadaci': typeof AuthenticatedZadaciRoute
   '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/pregled': typeof AuthenticatedPregledRoute
   '/zadaci': typeof AuthenticatedZadaciRoute
   '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,6 +130,7 @@ export interface FileRoutesById {
   '/_authenticated/pregled': typeof AuthenticatedPregledRoute
   '/_authenticated/zadaci': typeof AuthenticatedZadaciRoute
   '/_authenticated/klijenti_/$id': typeof AuthenticatedKlijentiIdRoute
+  '/api/cron/daily': typeof ApiCronDailyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/pregled'
     | '/zadaci'
     | '/klijenti/$id'
+    | '/api/cron/daily'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/pregled'
     | '/zadaci'
     | '/klijenti/$id'
+    | '/api/cron/daily'
   id:
     | '__root__'
     | '/'
@@ -164,12 +175,14 @@ export interface FileRouteTypes {
     | '/_authenticated/pregled'
     | '/_authenticated/zadaci'
     | '/_authenticated/klijenti_/$id'
+    | '/api/cron/daily'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiCronDailyRoute: typeof ApiCronDailyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKlijentiIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/cron/daily': {
+      id: '/api/cron/daily'
+      path: '/api/cron/daily'
+      fullPath: '/api/cron/daily'
+      preLoaderRoute: typeof ApiCronDailyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -292,6 +312,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiCronDailyRoute: ApiCronDailyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

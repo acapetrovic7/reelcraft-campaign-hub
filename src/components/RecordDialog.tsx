@@ -14,6 +14,8 @@ export type Field = {
   options?: Option[];
   required?: boolean;
   half?: boolean;
+  /** Prazan broj se čuva kao null umesto 0. */
+  nullable?: boolean;
 };
 
 type Props = {
@@ -50,7 +52,7 @@ export function RecordDialog({ table, title, fields, open, onOpenChange, initial
     const out: Record<string, unknown> = {};
     for (const f of fields) {
       const v = values[f.name];
-      if (f.type === "number") out[f.name] = v === "" || v == null ? 0 : Number(v);
+      if (f.type === "number") out[f.name] = v === "" || v == null ? (f.nullable ? null : 0) : Number(v);
       else out[f.name] = v === "" ? null : v;
     }
     if (fixed) Object.assign(out, fixed);

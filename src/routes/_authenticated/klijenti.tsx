@@ -46,7 +46,7 @@ function Clients() {
       <Button variant="ghost" className="mb-4" onClick={() => setArchived(!archived)}>{archived ? "Postojeći klijenti" : "Arhiva"}</Button>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {data.filter((c) => c.archived === archived && (archived || isExistingClient(c.stage)) && `${c.name} ${c.contact_name ?? ""}`.toLocaleLowerCase().includes(search.toLocaleLowerCase())).map((c) => {
-          const pkg = clientPackage(c.monthly_fee);
+          const pkg = clientPackage(c);
           const q = monthlyVsl(creatives, c.id, month);
           const open = tasks.filter((t) => t.client_id === c.id && !t.done);
           const late = open.filter((t) => isOverdue(t.due_date)).length;

@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as unknown as SupabaseClient<any>;
 
-export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks" | "calendar_events" | "campaign_reports" | "client_activities" | "client_months" | "recurring_tasks";
+export type TableName = "clients" | "creatives" | "campaigns" | "invoices" | "tasks" | "calendar_events" | "campaign_reports" | "client_activities" | "client_months" | "recurring_tasks" | "agency_settings" | "client_stage_history";
 export type Row<T extends TableName> = Database["public"]["Tables"][T]["Row"];
 export type Insert<T extends TableName> = Database["public"]["Tables"][T]["Insert"];
 
@@ -63,6 +63,45 @@ export const INVOICE_STATUSES: Option[] = [
   { value: "draft", label: "Nacrt" },
   { value: "unpaid", label: "Neplaćena" },
   { value: "paid", label: "Plaćena" },
+  { value: "cancelled", label: "Otkazana" },
+];
+export const CURRENCIES: Option[] = [ { value: "EUR", label: "EUR" }, { value: "RSD", label: "RSD" }, { value: "USD", label: "USD" } ];
+export const money = (n: number | null | undefined, currency = "EUR") =>
+  new Intl.NumberFormat("sr-RS", { style: "currency", currency: currency || "EUR", maximumFractionDigits: 0 }).format(Number(n ?? 0));
+
+/** Paketi agencije. Izbor standardnog paketa u bazi automatski postavlja cenu i VSL kvotu. */
+export const PACKAGES: Option[] = [
+  { value: "base", label: "Osnovni · 249 €" },
+  { value: "vsl3", label: "Osnovni + 3 VSL · 546 €" },
+  { value: "vsl5", label: "Osnovni + 5 VSL · 744 €" },
+  { value: "custom", label: "Custom" },
+];
+export const APPROVAL_STATUSES: Option[] = [
+  { value: "internal", label: "Interno" },
+  { value: "sent", label: "Poslato klijentu" },
+  { value: "approved", label: "Odobreno" },
+  { value: "changes", label: "Traži izmene" },
+];
+export const HOOK_TYPES: Option[] = [
+  { value: "", label: "—" },
+  { value: "problem", label: "Problem → rešenje" },
+  { value: "testimonial", label: "Svedočanstvo / UGC" },
+  { value: "stat", label: "Šok statistika / brojka" },
+  { value: "demo", label: "Demo proizvoda" },
+  { value: "offer", label: "Ponuda / popust" },
+  { value: "story", label: "Priča / founder" },
+  { value: "contrarian", label: "Kontra mišljenje" },
+  { value: "comparison", label: "Poređenje / pre-posle" },
+];
+export const CHURN_REASONS: Option[] = [
+  { value: "", label: "—" },
+  { value: "results", label: "Nezadovoljni rezultatima" },
+  { value: "budget", label: "Budžet / cena" },
+  { value: "inhouse", label: "Prebacili in-house" },
+  { value: "competitor", label: "Prešli kod druge agencije" },
+  { value: "business", label: "Promena u biznisu / pauza" },
+  { value: "communication", label: "Komunikacija / saradnja" },
+  { value: "other", label: "Ostalo" },
 ];
 export const PRIORITIES: Option[] = [
   { value: "low", label: "Nizak" },
@@ -165,6 +204,22 @@ export function useGenerateRecurring() {
     onSuccess: (n) => {
       qc.invalidateQueries({ queryKey: ["tasks"] });
       toast.success(n ? `Generisano obaveza: ${n}` : "Sve obaveze za ovaj period već postoje.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+}
+
+export function usePlanCreatives() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { data, error } = await db.rpc("plan_monthly_creatives");
+      if (error) throw error;
+      return Number(data);
+    },
+    onSuccess: (n) => {
+      qc.invalidateQueries({ queryKey: ["creatives"] });
+      toast.success(n ? `Isplanirano kreativa: ${n}` : "Plan za ovaj mesec već postoji (ili klijenti nemaju kvotu u paketu).");
     },
     onError: (e: Error) => toast.error(e.message),
   });

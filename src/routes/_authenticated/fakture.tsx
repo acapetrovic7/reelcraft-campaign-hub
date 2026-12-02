@@ -5,7 +5,7 @@ import { PageHeader, Stat } from "@/components/PageHeader";
 import { DataTable } from "@/components/DataTable";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { invoiceFields } from "@/lib/fields";
-import { INVOICE_STATUSES, belgradeToday, eur, fmtDate, isOverdue, labelOf, useRemove, useRows, useBillRetainers } from "@/lib/crm";
+import { INVOICE_STATUSES, belgradeToday, eur, fmtDate, isOverdue, labelOf, money, useRemove, useRows, useBillRetainers } from "@/lib/crm";
 
 export const Route = createFileRoute("/_authenticated/fakture")({
   head: () => ({
@@ -27,14 +27,17 @@ function Invoices() {
   const remove = useRemove("invoices");
   const billing = useBillRetainers();
   const dlg = useDialog();
-  const sum = (s: string) => data.filter((i) => i.status === s).reduce((a, i) => a + Number(i.amount), 0);
-  const overdue = data.filter((i) => i.status === "unpaid" && isOverdue(i.due_date));
+  // Zbirovi su u EUR; fakture u drugoj valuti se prikazuju posebno.
+  const eurRows = data.filter((i) => (i.currency ?? "EUR") === "EUR");
+  const other = data.filter((i) => (i.currency ?? "EUR") !== "EUR" && i.status === "unpaid");
+  const sum = (s: string) => eurRows.filter((i) => i.status === s).reduce((a, i) => a + Number(i.amount), 0);
+  const overdue = eurRows.filter((i) => i.status === "unpaid" && isOverdue(i.due_date));
 
   return (
     <div>
       <PageHeader
         title="Fakture"
-        subtitle="Retaineri i naplata."
+        subtitle="Retaineri i naplata. Retaineri se fakturišu automatski 1. u mesecu (ako je cron uključen), a dugme radi isto ručno."
         action={
           <div className="flex gap-2">
             <Button variant="secondary" disabled={billing.isPending} onClick={() => billing.mutate()}>Fakturiši retainere za ovaj mesec</Button>
@@ -43,7 +46,7 @@ function Invoices() {
         }
       />
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label="Neplaćeno" value={eur(sum("unpaid"))} />
+        <Stat label="Neplaćeno" value={eur(sum("unpaid"))} hint={other.length ? `+ ${other.map((i) => money(i.amount, i.currency)).join(", ")} u drugim valutama` : undefined} />
         <Stat label="Kasni" value={eur(overdue.reduce((a, i) => a + Number(i.amount), 0))} hint={`${overdue.length} faktura`} />
         <Stat label="Naplaćeno" value={eur(sum("paid"))} />
       </div>
@@ -53,6 +56,7 @@ function Invoices() {
         onEdit={dlg.edit}
         onDelete={(r) => remove.mutate(r.id)}
         cols={[
+          { label: "Broj", cell: (r) => <span className="tabular-nums text-muted-foreground">{r.invoice_number ?? "—"}</span> },
           { label: "Opis", cell: (r) => <span className="font-medium">{r.description}</span> },
           { label: "Klijent", cell: (r) => clients.find((c) => c.id === r.client_id)?.name ?? "Dopuniti klijenta" },
           { label: "Rok", cell: (r) => <span className={r.status === "unpaid" && isOverdue(r.due_date) ? "text-destructive" : ""}>{fmtDate(r.due_date)}</span> },
@@ -66,10 +70,10 @@ function Invoices() {
                   Označi plaćeno
                 </Button>
               ) : (
-                <span className={r.status === "paid" ? "text-success" : "text-muted-foreground"}>{labelOf(INVOICE_STATUSES, r.status)}</span>
+                <span className={r.status === "paid" ? "text-success" : r.status === "cancelled" ? "text-muted-foreground line-through" : "text-muted-foreground"}>{labelOf(INVOICE_STATUSES, r.status)}{r.paid_date ? ` · ${fmtDate(r.paid_date)}` : ""}</span>
               ),
           },
-          { label: "Iznos", right: true, cell: (r) => eur(r.amount) },
+          { label: "Iznos", right: true, cell: (r) => money(r.amount, r.currency) },
         ]}
       />
       <RecordDialog table="invoices" title="faktura" fields={invoiceFields} {...dlg} />

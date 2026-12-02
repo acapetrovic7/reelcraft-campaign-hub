@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader, Stat } from "@/components/PageHeader";
 import { belgradeToday, campaignMetrics, eur, fmtDate, isOverdue, labelOf, CREATIVE_STATUSES, useRows, useSave, plural } from "@/lib/crm";
 import { ClientHealthBlock } from "@/components/ClientHealth";
+import { RetentionBlock } from "@/components/RetentionBlock";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight, Plus, Clapperboard, CheckSquare, Megaphone } from "lucide-react";
@@ -57,9 +58,11 @@ function Dashboard() {
         <Link to="/kalendar" className="text-primary">Danas: {calendarItems(events,tasks,creatives,clients).filter((i) => i.date === today).length}</Link>
         <Link to="/leadovi" className="text-warning">Kasni kontakt: {pipeline.filter((c) => isOverdue(c.next_contact_date)).length}</Link>
         <Link to="/kreative" className="text-primary">Na odobrenju: {creatives.filter((c) => c.production_status === "review").length}</Link>
+        <Link to="/zadaci" className="text-warning">Onboarding otvoren: {tasks.filter((t) => !t.done && t.onboarding_item).length}</Link>
         <Link to="/fakture" className="text-destructive">Dospelo neplaćeno: {unpaid.filter((i) => isOverdue(i.due_date)).length}</Link>
       </div></section>
       <ClientHealthBlock />
+      <RetentionBlock />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Ugovoreni mesečni retaineri" value={eur(mrr)} hint={plural(active.length, "aktivan klijent", "aktivna klijenta", "aktivnih klijenata")} />
         <Stat label="Pipeline" value={pipeline.length} hint="potencijalnih klijenata" />

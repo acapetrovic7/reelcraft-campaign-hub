@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ExternalLink, Plus, Trophy, Columns3 } from "lucide-react";
+import { ExternalLink, Plus, Trophy, Columns3, CalendarPlus, Check, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/PageHeader";
 import { Board } from "@/components/Board";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { creativeFields } from "@/lib/fields";
 import { winningCreatives } from "@/lib/operations";
-import { ADVERTISING_STATUSES, RESULT_STATUSES, CREATIVE_KINDS, CREATIVE_STATUSES, fmtDate, isOverdue, labelOf, useRows, useSave } from "@/lib/crm";
+import { winnerCandidate } from "@/lib/health";
+import { ADVERTISING_STATUSES, APPROVAL_STATUSES, HOOK_TYPES, RESULT_STATUSES, CREATIVE_KINDS, CREATIVE_STATUSES, eur, fmtDate, isOverdue, labelOf, usePlanCreatives, useRows, useSave } from "@/lib/crm";
 
 export const Route = createFileRoute("/_authenticated/kreative")({
   head: () => ({
@@ -31,17 +32,24 @@ function Creatives() {
   const [client, setClient] = useState("");
   const [kind, setKind] = useState("");
   const [person, setPerson] = useState("");
+  const [hookType, setHookType] = useState("");
+  const plan = usePlanCreatives();
+  const clientOf = (id: string | null) => clients.find((x) => x.id === id);
   const [view, setView] = useState<"production" | "winners">("production");
   const people = [...new Set(data.map((c) => c.responsible_person).filter(Boolean))] as string[];
   const items = data.filter((c) => (!client || c.client_id === client) && (!kind || c.kind === kind) && (!person || c.responsible_person === person));
-  const winners = winningCreatives(items);
+  const winners = winningCreatives(items).filter((c) => !hookType || c.hook_type === hookType);
+  const candidates = items.filter((c) => winnerCandidate(c, clientOf(c.client_id)));
 
   return (
     <div>
       <PageHeader
         title="Kreative"
         subtitle="VSL reelovi i static oglasi — od ideje do winnera."
-        action={<Button onClick={() => dlg.create({ client_id: client })}><Plus className="h-4 w-4" /> Nova kreativa</Button>}
+        action={<div className="flex flex-wrap gap-2">
+          <Button variant="secondary" disabled={plan.isPending} onClick={() => plan.mutate()} title="Za svakog aktivnog klijenta pravi kartice po kvoti paketa (VSL + statika), sa rokovima kroz mesec. Ne pravi duplikate."><CalendarPlus className="h-4 w-4" /> Isplaniraj ovaj mesec</Button>
+          <Button onClick={() => dlg.create({ client_id: client })}><Plus className="h-4 w-4" /> Nova kreativa</Button>
+        </div>}
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <div className="flex gap-1" role="group" aria-label="Prikaz kreativa">
@@ -60,7 +68,18 @@ function Creatives() {
           <option value="">Sve osobe</option>
           {people.map((p) => <option key={p}>{p}</option>)}
         </select>
+        {view === "winners" && <select aria-label="Tip hooka" value={hookType} onChange={(e) => setHookType(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+          <option value="">Svi tipovi hooka</option>
+          {HOOK_TYPES.filter((h) => h.value).map((h) => <option key={h.value} value={h.value}>{h.label}</option>)}
+        </select>}
       </div>
+      {candidates.length > 0 && view === "production" && (
+        <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+          <span className="flex items-center gap-2 font-medium"><Sparkles className="h-4 w-4 text-primary" /> Kandidati za Winner ({candidates.length})</span>
+          <p className="mt-1 text-xs text-muted-foreground">Test metrike su bar 20% bolje od cilja klijenta (uz min. 30 € potrošnje). Otvori karticu, potvrdi i upiši razlog pobede.</p>
+          <div className="mt-2 flex flex-wrap gap-2">{candidates.map((c) => <Button key={c.id} size="sm" variant="secondary" onClick={() => dlg.edit({ ...c, result_status: "winner" })}>{c.title}</Button>)}</div>
+        </div>
+      )}
       {view === "winners" ? (
         winners.length === 0 ? <div className="border border-dashed rounded-lg p-10 text-center text-sm text-muted-foreground">Nema pobedničkih kreativa za izabrane filtere.</div> :
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -70,7 +89,17 @@ function Creatives() {
                 <Button variant="ghost" className="h-auto min-w-0 justify-start whitespace-normal break-words p-0 text-left" onClick={() => dlg.edit(c)}>{c.title}</Button>
                 <Trophy className="h-4 w-4 shrink-0 text-primary" aria-label="Winner" />
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">{clients.find((x) => x.id === c.client_id)?.name ?? "—"} · {labelOf(CREATIVE_KINDS, c.kind)}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{clients.find((x) => x.id === c.client_id)?.name ?? "—"} · {labelOf(CREATIVE_KINDS, c.kind)}{c.hook_type ? ` · ${labelOf(HOOK_TYPES, c.hook_type)}` : ""}</p>
+              {(c.test_cpa != null || c.test_roas != null || c.hook_rate != null) && (
+                <div className="mt-3 flex flex-wrap gap-1 text-xs">
+                  {c.test_spend != null && <span className="rounded bg-secondary px-2 py-0.5">Potrošnja {eur(c.test_spend)}</span>}
+                  {c.test_cpa != null && <span className="rounded bg-secondary px-2 py-0.5">CPA {eur(c.test_cpa)}</span>}
+                  {c.test_roas != null && <span className="rounded bg-secondary px-2 py-0.5">ROAS {Number(c.test_roas).toFixed(2)}x</span>}
+                  {c.hook_rate != null && <span className="rounded bg-secondary px-2 py-0.5">Hook {c.hook_rate}%</span>}
+                  {c.hold_rate != null && <span className="rounded bg-secondary px-2 py-0.5">Hold {c.hold_rate}%</span>}
+                  {c.ctr != null && <span className="rounded bg-secondary px-2 py-0.5">CTR {c.ctr}%</span>}
+                </div>
+              )}
               <dl className="mt-4 space-y-3 text-sm">
                 <div><dt className="text-xs text-muted-foreground">Hook / ugao</dt><dd className="mt-1 whitespace-pre-wrap break-words">{c.hook?.trim() || "Nije unet"}</dd></div>
                 <div><dt className="text-xs text-muted-foreground">Razlog pobede</dt><dd className="mt-1 whitespace-pre-wrap break-words">{c.winner_reason?.trim() || "Nije unet"}</dd></div>
@@ -89,6 +118,13 @@ function Creatives() {
             <Button variant="ghost" className="h-auto w-full justify-start whitespace-normal p-0" onClick={() => dlg.edit(c)}>{c.title}</Button>
             <div className="mt-2 flex flex-wrap gap-1 text-xs"><span className="rounded bg-secondary px-2 py-1">{labelOf(ADVERTISING_STATUSES, c.advertising_status)}</span><span className="rounded bg-accent px-2 py-1">{labelOf(RESULT_STATUSES, c.result_status)}</span></div>
             {c.responsible_person && <p className="mt-1 text-xs text-muted-foreground">{c.responsible_person} · v{c.version}</p>}
+            {c.approval_status !== "internal" && <p className={`mt-1 text-xs ${c.approval_status === "approved" ? "text-success" : c.approval_status === "changes" ? "text-destructive" : "text-warning"}`}>{labelOf(APPROVAL_STATUSES, c.approval_status)}{c.approval_status === "sent" && c.approval_sent_at ? ` · ${fmtDate(c.approval_sent_at)}` : ""}{c.revision_count > 0 ? ` · ${c.revision_count}. runda izmena` : ""}</p>}
+            {c.production_status === "review" && (
+              <div className="mt-2 flex gap-1">
+                <Button size="sm" variant="secondary" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); save.mutate({ id: c.id, values: { approval_status: "approved" } }); }}><Check className="h-3 w-3" /> Odobreno</Button>
+                <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={(e) => { e.stopPropagation(); dlg.edit({ ...c, approval_status: "changes" }); }}><RotateCcw className="h-3 w-3" /> Izmene</Button>
+              </div>
+            )}
             <div className="mt-1 text-xs text-muted-foreground">{clients.find((x) => x.id === c.client_id)?.name ?? "—"}</div>
             <div className="mt-2 flex items-center justify-between text-xs">
               <span className="rounded-full bg-accent px-2 py-0.5">{labelOf(CREATIVE_KINDS, c.kind)}</span>

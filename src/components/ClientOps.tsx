@@ -7,6 +7,9 @@ import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { ACTIVITY_KINDS, activityFields, clientFields, monthFields, packageFields } from "@/lib/fields";
 import { belgradeToday, eur, fmtDate, labelOf, useRows, useSave, type Row } from "@/lib/crm";
 import { ONBOARDING_ITEMS, monthlyDelivery, onboardingPct, profitability, type OnboardingState } from "@/lib/health";
+import { invoicedByClient } from "@/lib/retention";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 
 type Client = Row<"clients">;
 
@@ -22,7 +25,11 @@ export function DeliveryAndProfit({ client }: { client: Client }) {
   const events = useRows("calendar_events").data ?? [];
   const m = (useRows("client_months").data ?? []).find((x) => x.client_id === client.id && x.month.slice(0, 7) === month);
   const d = monthlyDelivery(client, month, { creatives, campaigns, reports, events, extraDelivered: m?.extra_delivered });
-  const p = profitability(Number(client.monthly_fee), m);
+  const invoices = useRows("invoices").data ?? [];
+  const settings = (useRows("agency_settings").data ?? [])[0];
+  const hourlyCost = Number(settings?.hourly_cost ?? 0);
+  const targetMargin = Number(settings?.target_margin_pct ?? 40) / 100;
+  const p = profitability(Number(client.monthly_fee), m, { invoiced: invoicedByClient(invoices, month).get(client.id), hourlyCost });
   const pkg = useDialog(), md = useDialog();
   return (
     <>
@@ -35,8 +42,10 @@ export function DeliveryAndProfit({ client }: { client: Client }) {
       </Box>
       <Box title="Kapacitet i profitabilnost" action={<Button size="sm" variant="ghost" onClick={() => md.create(m ? { ...m } : undefined)}>Unesi sate/troškove</Button>}>
         <dl className="grid grid-cols-2 gap-3 text-sm">
-          {[["Retainer", eur(p.revenue)], ["Planirani sati", m?.planned_hours ?? "—"], ["Stvarni sati", m?.actual_hours ?? "—"], ["Spoljni trošak", eur(m?.external_cost)], ["Bruto marža", `${eur(p.margin)} · ${p.marginPct == null ? "—" : Math.round(p.marginPct * 100) + "%"}`], ["Prihod po satu", p.perHour == null ? "—" : eur(p.perHour)]].map(([k, v]) => <div key={String(k)}><dt className="text-muted-foreground">{k}</dt><dd>{v}</dd></div>)}
+          {[["Prihod (fakturisano ili retainer)", eur(p.revenue)], ["Planirani sati", m?.planned_hours ?? "—"], ["Stvarni sati", m?.actual_hours ?? "—"], ["Trošak (spoljni + sati × " + eur(hourlyCost) + ")", eur(p.cost)], ["Marža", `${eur(p.margin)} · ${p.marginPct == null ? "—" : Math.round(p.marginPct * 100) + "%"}`], ["Zarada po satu", p.perHour == null ? "—" : eur(p.perHour)]].map(([k, v]) => <div key={String(k)}><dt className="text-muted-foreground">{k}</dt><dd>{v}</dd></div>)}
         </dl>
+        {p.marginPct != null && p.hours > 0 && p.marginPct < targetMargin && <p className="mt-3 text-xs text-destructive">Marža je ispod cilja od {Math.round(targetMargin * 100)}% — razmisli o povećanju cene ili smanjenju obima.</p>}
+        {!settings && <p className="mt-3 text-xs text-muted-foreground">Unesi internu cenu sata na Pregledu („Podešavanja profitabilnosti“) da bi trošak sati ušao u maržu.</p>}
       </Box>
       <RecordDialog table="clients" title="mesečni paket" fields={packageFields} {...pkg} />
       <RecordDialog table="client_months" title={`mesec ${month}`} fields={monthFields} fixed={{ client_id: client.id, month: `${month}-01` }} {...md} initial={m ? { ...m } : undefined} />
@@ -77,8 +86,16 @@ export function Activities({ client }: { client: Client }) {
 
 export function Onboarding({ client }: { client: Client }) {
   const save = useSave("clients");
+  const qc = useQueryClient();
   const state = (client.onboarding ?? {}) as OnboardingState;
-  const update = (item: string, patch: OnboardingState[string]) => save.mutate({ id: client.id, values: { onboarding: { ...state, [item]: { ...state[item], ...patch } } } });
+  const update = async (item: string, patch: OnboardingState[string]) => {
+    await save.mutateAsync({ id: client.id, values: { onboarding: { ...state, [item]: { ...state[item], ...patch } } } });
+    // Štikliranje stavke zatvara i automatski napravljen onboarding zadatak.
+    if (patch.done !== undefined) {
+      await supabase.from("tasks").update({ status: patch.done ? "done" : "open" }).eq("client_id", client.id).eq("onboarding_item", item);
+      qc.invalidateQueries({ queryKey: ["tasks"] });
+    }
+  };
   return (
     <Box title={`Onboarding · ${onboardingPct(state)}%`}>
       <ul className="space-y-2 text-sm">{ONBOARDING_ITEMS.map((i) => (

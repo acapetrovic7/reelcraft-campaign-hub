@@ -6,7 +6,7 @@ import { isExistingClient } from "@/lib/agency";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { campaignFields, clientFields, creativeFields, invoiceFields, taskFields } from "@/lib/fields";
 import {
-  BUSINESS_TYPES, CAMPAIGN_STATUSES, CLIENT_STAGES, CREATIVE_KINDS, CREATIVE_STATUSES, INVOICE_STATUSES,
+  BUSINESS_TYPES, CAMPAIGN_STATUSES, CLIENT_STAGES, CREATIVE_KINDS, CREATIVE_STATUSES, INVOICE_STATUSES, PACKAGES, CHURN_REASONS, money,
   campaignMetrics, eur, fmtDate, labelOf, useSave, useRows,
 } from "@/lib/crm";
 
@@ -35,6 +35,7 @@ function ClientDetail() {
   const campaigns = (useRows("campaigns").data ?? []).filter((c) => c.client_id === id);
   const invoices = (useRows("invoices").data ?? []).filter((c) => c.client_id === id);
   const tasks = (useRows("tasks").data ?? []).filter((c) => c.client_id === id && !c.done);
+  const history = (useRows("client_stage_history").data ?? []).filter((h) => h.client_id === id);
   const save = useSave("clients");
   const edit = useDialog();
   const cr = useDialog(), ca = useDialog(), inv = useDialog(), tk = useDialog();
@@ -71,7 +72,7 @@ function ClientDetail() {
         <Stat label="Istorijski ROAS" value={spend > 0 ? (rev / spend).toFixed(2) + "x" : "—"} hint={eur(rev) + " prihoda"} />
         <Stat label="Istorijski leadovi" value={leads} hint={leads > 0 ? `CPL ${eur(spend / leads)}` : undefined} />
       </div>
-      <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">{[["Cilj saradnje",client.collaboration_goal],["Primarni KPI",`${client.primary_kpi || "—"} · ${client.kpi_target ?? "—"}`],["Oglasni budžet",eur(client.ad_budget)],["Odgovorna osoba",client.responsible_person],["Obim isporuke",client.delivery_scope],["Sledeći korak",client.next_step],["Sledeći kontakt",fmtDate(client.next_contact_date)],["Poslednji kontakt",fmtDate(client.last_contact_date)],["Razlog gubitka",client.lost_reason]].map(([label,value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap break-words">{value || "—"}</dd></div>)}</dl>
+      <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">{[["Cilj saradnje",client.collaboration_goal],["Primarni KPI",`${client.primary_kpi || "—"} · ${client.kpi_target ?? "—"}`],["Oglasni budžet",eur(client.ad_budget)],["Odgovorna osoba",client.responsible_person],["Obim isporuke",client.delivery_scope],["Sledeći korak",client.next_step],["Sledeći kontakt",fmtDate(client.next_contact_date)],["Poslednji kontakt",fmtDate(client.last_contact_date)],["Paket",labelOf(PACKAGES, client.package)],["Saradnja od",fmtDate(client.contract_start)],["Ugovor do",client.contract_end ? `${fmtDate(client.contract_end)} · otkazni rok ${client.notice_days} d` : "—"],["Zadovoljstvo",client.satisfaction ? `${client.satisfaction}/10` : "—"],["Razlog gubitka",client.lost_reason],["Razlog odlaska",client.churn_reason ? labelOf(CHURN_REASONS, client.churn_reason) : ""],["Otišao",client.churned_at ? fmtDate(client.churned_at) : ""]].map(([label,value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap break-words">{value || "—"}</dd></div>)}</dl>
       {client.resources_link && <a className="mt-4 inline-block text-sm text-primary" href={client.resources_link} target="_blank" rel="noreferrer">Zajednički resursi</a>}
       {client.archived && <p className="mt-4 text-warning">Arhiviran klijent</p>}
       {client.notes && <p className="mt-6 whitespace-pre-wrap rounded-xl border bg-card p-5 text-sm">{client.notes}</p>}
@@ -93,7 +94,7 @@ function ClientDetail() {
         </Section>
         <Section title="Fakture" onAdd={() => inv.create({ client_id: id })}>
           {invoices.map((i) => (
-            <RowItem key={i.id} onClick={() => inv.edit(i)} left={i.description} mid={labelOf(INVOICE_STATUSES, i.status)} right={eur(i.amount)} />
+            <RowItem key={i.id} onClick={() => inv.edit(i)} left={`${i.invoice_number ? i.invoice_number + " · " : ""}${i.description}`} mid={labelOf(INVOICE_STATUSES, i.status)} right={money(i.amount, i.currency)} />
           ))}
         </Section>
         <Section title="Otvoreni zadaci" onAdd={() => tk.create({ client_id: id })}>
@@ -102,6 +103,16 @@ function ClientDetail() {
           ))}
         </Section>
       </div>
+
+      {history.length > 0 && (
+        <section className="dashboard-section mt-6">
+          <h2 className="mb-3 font-semibold">Istorija faza</h2>
+          <ol className="space-y-1 text-sm">{history.map((h) => (
+            <li key={h.id} className="flex flex-wrap gap-2"><span className="text-muted-foreground">{new Date(h.changed_at).toLocaleDateString("sr-RS")}</span>
+              <span>{h.from_stage ? `${labelOf(CLIENT_STAGES, h.from_stage)} → ` : ""}{labelOf(CLIENT_STAGES, h.to_stage)}{h.archived ? " (arhiviran)" : ""}</span>
+              <span className="text-muted-foreground">{eur(h.monthly_fee)}</span></li>))}</ol>
+        </section>
+      )}
 
       <RecordDialog table="clients" title="klijent" fields={clientFields} {...edit} />
       <RecordDialog table="creatives" title="kreativa" fields={creativeFields} {...cr} />
