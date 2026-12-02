@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, Users, Clapperboard, Megaphone, Receipt, CheckSquare, LogOut, Aperture, ChevronRight, CalendarDays, UserRoundPlus, Menu } from "lucide-react";
+import { LayoutDashboard, Users, Clapperboard, Megaphone, Receipt, CheckSquare, LogOut, Aperture, ChevronRight, CalendarDays, UserRoundPlus, Menu, Target } from "lucide-react";
 import { isExistingClient } from "@/lib/agency";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/_authenticated")({
 const NAV = [
   { to: "/pregled", label: "Pregled", icon: LayoutDashboard },
   { to: "/kalendar", label: "Kalendar", icon: CalendarDays },
+  { to: "/prospekti", label: "Prospekti", icon: Target },
   { to: "/leadovi", label: "Leadovi", icon: UserRoundPlus },
   { to: "/klijenti", label: "Klijenti", icon: Users },
   { to: "/kreative", label: "Kreative", icon: Clapperboard },
@@ -31,7 +32,7 @@ function Shell() {
   const [menuOpen, setMenuOpen] = useState(false);
   const clients = useRows("clients").data ?? [];
   const tasks = useRows("tasks").data ?? [];
-  const counts: Record<string, number> = { "/klijenti": clients.filter((c) => !c.archived && isExistingClient(c.stage)).length, "/leadovi": clients.filter((c) => !c.archived && !isExistingClient(c.stage)).length, "/zadaci": tasks.filter((t) => !t.done).length };
+  const counts: Record<string, number> = { "/klijenti": clients.filter((c) => !c.archived && isExistingClient(c.stage)).length, "/prospekti": clients.filter((c) => !c.archived && c.stage === "prospect").length, "/leadovi": clients.filter((c) => !c.archived && !isExistingClient(c.stage) && c.stage !== "prospect" && c.stage !== "lost").length, "/zadaci": tasks.filter((t) => !t.done).length };
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="z-10 flex shrink-0 flex-col border-b border-sidebar-border bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-[254px] md:border-b-0 md:border-r">

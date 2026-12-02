@@ -366,6 +366,12 @@ export type Database = {
       }
       clients: {
         Row: {
+          website: string | null
+          instagram: string | null
+          segment: string | null
+          priority: number | null
+          product: string | null
+          angle: string | null
           contact_channel: string | null
           followup_count: number
           ad_budget: number | null
@@ -410,6 +416,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          website?: string | null
+          instagram?: string | null
+          segment?: string | null
+          priority?: number | null
+          product?: string | null
+          angle?: string | null
           contact_channel?: string | null
           followup_count?: number
           ad_budget?: number | null
@@ -453,6 +465,12 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          website?: string | null
+          instagram?: string | null
+          segment?: string | null
+          priority?: number | null
+          product?: string | null
+          angle?: string | null
           contact_channel?: string | null
           followup_count?: number
           ad_budget?: number | null

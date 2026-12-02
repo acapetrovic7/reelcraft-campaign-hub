@@ -13,6 +13,7 @@ export type Insert<T extends TableName> = Database["public"]["Tables"][T]["Inser
 export type Option = { value: string; label: string };
 
 export const CLIENT_STAGES: Option[] = [
+  { value: "prospect", label: "Prospekt (nije kontaktiran)" },
   { value: "lead", label: "Novi lead" },
   { value: "contacted", label: "Kontaktiran" },
   { value: "call", label: "Zakazan poziv" },

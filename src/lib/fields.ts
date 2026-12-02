@@ -17,6 +17,8 @@ export const clientFields: Field[] = [
   { name: "contact_name", label: "Kontakt osoba", half: true },
   { name: "phone", label: "Telefon", half: true },
   { name: "email", label: "Email", half: true },
+  { name: "website", label: "Sajt", half: true },
+  { name: "instagram", label: "Instagram (@nalog)", half: true },
   { name: "source", label: "Izvor (preporuka, IG, cold...)", half: true },
   { name: "contact_channel", label: "Kanal kontakta", type: "select", options: CONTACT_CHANNELS, half: true },
   { name: "followup_count", label: "Broj javljanja (follow-up)", type: "number", half: true },
@@ -175,4 +177,17 @@ export const settingsFields: Field[] = [
   { name: "hourly_cost", label: "Interna cena sata (€) — plata + režija", type: "number", half: true },
   { name: "target_margin_pct", label: "Ciljna marža (%)", type: "number", half: true },
   { name: "invoice_due_days", label: "Rok plaćanja retainera (dana)", type: "number", half: true },
+];
+
+export const prospectFields: Field[] = [
+  { name: "name", label: "Firma", required: true },
+  { name: "website", label: "Sajt", half: true },
+  { name: "instagram", label: "Instagram (@nalog)", half: true },
+  { name: "email", label: "Email", half: true },
+  { name: "contact_name", label: "Kontakt osoba", half: true },
+  { name: "segment", label: "Segment", type: "select", options: [{ value: "A", label: "A — brend / niša" }, { value: "B", label: "B — webshop (više proizvoda)" }], half: true },
+  { name: "priority", label: "Prioritet (1 = najbolji)", type: "number", nullable: true, half: true },
+  { name: "product", label: "Šta reklamiraju" },
+  { name: "angle", label: "Ugao za prvu poruku", type: "textarea" },
+  { name: "notes", label: "Beleške", type: "textarea" },
 ];

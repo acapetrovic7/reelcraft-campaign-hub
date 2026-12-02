@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { MessageSquareText } from "lucide-react";
+import { MessageDialog } from "@/components/Outreach";
 import { PhoneOutgoing } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -36,6 +39,7 @@ export function TodayContacts() {
   const today = belgradeToday();
   const due = leadsToContact(clients, today);
   const noDate = clients.filter((c) => isOpenLead(c) && !c.next_contact_date);
+  const [msgFor, setMsgFor] = useState<Row<"clients"> | undefined>();
   return (
     <section className="dashboard-section mb-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -51,9 +55,11 @@ export function TodayContacts() {
             <span className="text-xs text-muted-foreground">{labelOf(CLIENT_STAGES, c.stage)} · {c.contact_channel ? labelOf(CONTACT_CHANNELS, c.contact_channel) : "kanal?"} · javljanja: {c.followup_count}</span>
             <span className="text-xs">{c.next_step || "—"}</span>
             <span className={c.next_contact_date! < today ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>{c.next_contact_date! < today ? `kasni od ${fmtDate(c.next_contact_date)}` : "danas"}</span>
+            <Button size="sm" className="h-7 px-2 text-xs" onClick={() => setMsgFor(c)}><MessageSquareText className="h-3.5 w-3.5" /> Poruka</Button>
             <FollowupButton lead={c} compact />
           </li>))}</ul>
       )}
+      <MessageDialog lead={msgFor} open={!!msgFor} onOpenChange={(o) => !o && setMsgFor(undefined)} />
     </section>
   );
 }
