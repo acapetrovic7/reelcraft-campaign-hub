@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      agency_settings: {
+        Row: {
+          created_at: string
+          hourly_cost: number
+          id: string
+          invoice_due_days: number
+          target_margin_pct: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          hourly_cost?: number
+          id?: string
+          invoice_due_days?: number
+          target_margin_pct?: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          hourly_cost?: number
+          id?: string
+          invoice_due_days?: number
+          target_margin_pct?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       calendar_events: {
         Row: {
           client_id: string | null
@@ -291,13 +319,62 @@ export type Database = {
           },
         ]
       }
+      client_stage_history: {
+        Row: {
+          archived: boolean
+          changed_at: string
+          client_id: string
+          created_at: string
+          from_stage: string | null
+          id: string
+          monthly_fee: number
+          to_stage: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived?: boolean
+          changed_at?: string
+          client_id: string
+          created_at?: string
+          from_stage?: string | null
+          id?: string
+          monthly_fee?: number
+          to_stage: string
+          user_id?: string
+        }
+        Update: {
+          archived?: boolean
+          changed_at?: string
+          client_id?: string
+          created_at?: string
+          from_stage?: string | null
+          id?: string
+          monthly_fee?: number
+          to_stage?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_stage_history_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           ad_budget: number | null
           archived: boolean
           business_type: string
+          churn_reason: string | null
+          churned_at: string | null
           collaboration_goal: string | null
           contact_name: string | null
+          contract_end: string | null
+          contract_start: string | null
           created_at: string
           delivery_scope: string | null
           email: string | null
@@ -310,7 +387,9 @@ export type Database = {
           next_contact_date: string | null
           next_step: string | null
           notes: string | null
+          notice_days: number
           onboarding: NonNullable<Json>
+          package: string
           phone: string | null
           pkg_calls: number
           pkg_extra_name: string | null
@@ -322,6 +401,7 @@ export type Database = {
           primary_kpi: string | null
           resources_link: string | null
           responsible_person: string | null
+          satisfaction: number | null
           source: string | null
           stage: string
           user_id: string
@@ -331,8 +411,12 @@ export type Database = {
           ad_budget?: number | null
           archived?: boolean
           business_type?: string
+          churn_reason?: string | null
+          churned_at?: string | null
           collaboration_goal?: string | null
           contact_name?: string | null
+          contract_end?: string | null
+          contract_start?: string | null
           created_at?: string
           delivery_scope?: string | null
           email?: string | null
@@ -345,7 +429,9 @@ export type Database = {
           next_contact_date?: string | null
           next_step?: string | null
           notes?: string | null
+          notice_days?: number
           onboarding?: NonNullable<Json>
+          package?: string
           phone?: string | null
           pkg_calls?: number
           pkg_extra_name?: string | null
@@ -357,6 +443,7 @@ export type Database = {
           primary_kpi?: string | null
           resources_link?: string | null
           responsible_person?: string | null
+          satisfaction?: number | null
           source?: string | null
           stage?: string
           user_id?: string
@@ -365,8 +452,12 @@ export type Database = {
           ad_budget?: number | null
           archived?: boolean
           business_type?: string
+          churn_reason?: string | null
+          churned_at?: string | null
           collaboration_goal?: string | null
           contact_name?: string | null
+          contract_end?: string | null
+          contract_start?: string | null
           created_at?: string
           delivery_scope?: string | null
           email?: string | null
@@ -379,7 +470,9 @@ export type Database = {
           next_contact_date?: string | null
           next_step?: string | null
           notes?: string | null
+          notice_days?: number
           onboarding?: NonNullable<Json>
+          package?: string
           phone?: string | null
           pkg_calls?: number
           pkg_extra_name?: string | null
@@ -391,6 +484,7 @@ export type Database = {
           primary_kpi?: string | null
           resources_link?: string | null
           responsible_person?: string | null
+          satisfaction?: number | null
           source?: string | null
           stage?: string
           user_id?: string
@@ -401,21 +495,35 @@ export type Database = {
         Row: {
           advertising_status: string
           approval_comment: string | null
+          approval_sent_at: string | null
+          approval_status: string
+          approved_at: string | null
           brief: string | null
           campaign_id: string | null
           client_id: string | null
           completed_date: string | null
           created_at: string
+          ctr: number | null
           due_date: string | null
+          hold_rate: number | null
           hook: string | null
+          hook_rate: number | null
+          hook_type: string | null
           id: string
           kind: string
           link: string | null
           meta_ad_reference: string | null
+          parent_creative_id: string | null
+          plan_month: string | null
+          plan_slot: number | null
           production_status: string
           responsible_person: string | null
           result_status: string
+          revision_count: number
           status: string
+          test_cpa: number | null
+          test_roas: number | null
+          test_spend: number | null
           title: string
           user_id: string
           version: string | null
@@ -425,21 +533,35 @@ export type Database = {
         Insert: {
           advertising_status?: string
           approval_comment?: string | null
+          approval_sent_at?: string | null
+          approval_status?: string
+          approved_at?: string | null
           brief?: string | null
           campaign_id?: string | null
           client_id?: string | null
           completed_date?: string | null
           created_at?: string
+          ctr?: number | null
           due_date?: string | null
+          hold_rate?: number | null
           hook?: string | null
+          hook_rate?: number | null
+          hook_type?: string | null
           id?: string
           kind?: string
           link?: string | null
           meta_ad_reference?: string | null
+          parent_creative_id?: string | null
+          plan_month?: string | null
+          plan_slot?: number | null
           production_status?: string
           responsible_person?: string | null
           result_status?: string
+          revision_count?: number
           status?: string
+          test_cpa?: number | null
+          test_roas?: number | null
+          test_spend?: number | null
           title: string
           user_id?: string
           version?: string | null
@@ -448,21 +570,35 @@ export type Database = {
         Update: {
           advertising_status?: string
           approval_comment?: string | null
+          approval_sent_at?: string | null
+          approval_status?: string
+          approved_at?: string | null
           brief?: string | null
           campaign_id?: string | null
           client_id?: string | null
           completed_date?: string | null
           created_at?: string
+          ctr?: number | null
           due_date?: string | null
+          hold_rate?: number | null
           hook?: string | null
+          hook_rate?: number | null
+          hook_type?: string | null
           id?: string
           kind?: string
           link?: string | null
           meta_ad_reference?: string | null
+          parent_creative_id?: string | null
+          plan_month?: string | null
+          plan_slot?: number | null
           production_status?: string
           responsible_person?: string | null
           result_status?: string
+          revision_count?: number
           status?: string
+          test_cpa?: number | null
+          test_roas?: number | null
+          test_spend?: number | null
           title?: string
           user_id?: string
           version?: string | null
@@ -483,6 +619,13 @@ export type Database = {
             referencedRelation: "clients"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "creatives_parent_creative_id_fkey"
+            columns: ["parent_creative_id"]
+            isOneToOne: false
+            referencedRelation: "creatives"
+            referencedColumns: ["id"]
+          },
         ]
       }
       invoices: {
@@ -490,9 +633,11 @@ export type Database = {
           amount: number
           client_id: string | null
           created_at: string
+          currency: string
           description: string
           due_date: string | null
           id: string
+          invoice_number: string | null
           paid_date: string | null
           retainer_month: string | null
           status: string
@@ -503,9 +648,11 @@ export type Database = {
           amount?: number
           client_id?: string | null
           created_at?: string
+          currency?: string
           description: string
           due_date?: string | null
           id?: string
+          invoice_number?: string | null
           paid_date?: string | null
           retainer_month?: string | null
           status?: string
@@ -515,9 +662,11 @@ export type Database = {
           amount?: number
           client_id?: string | null
           created_at?: string
+          currency?: string
           description?: string
           due_date?: string | null
           id?: string
+          invoice_number?: string | null
           paid_date?: string | null
           retainer_month?: string | null
           status?: string
@@ -591,6 +740,7 @@ export type Database = {
           done: boolean
           due_date: string | null
           id: string
+          onboarding_item: string | null
           period_key: string | null
           priority: string
           recurring_id: string | null
@@ -606,6 +756,7 @@ export type Database = {
           done?: boolean
           due_date?: string | null
           id?: string
+          onboarding_item?: string | null
           period_key?: string | null
           priority?: string
           recurring_id?: string | null
@@ -620,6 +771,7 @@ export type Database = {
           done?: boolean
           due_date?: string | null
           id?: string
+          onboarding_item?: string | null
           period_key?: string | null
           priority?: string
           recurring_id?: string | null
@@ -650,14 +802,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agency_owner_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       bill_monthly_retainers: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      bill_monthly_retainers_for: { Args: { p_user: string }; Returns: number }
       generate_recurring_tasks: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      generate_recurring_tasks_for: {
+        Args: { p_user: string }
+        Returns: number
+      }
+      plan_monthly_creatives: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      plan_monthly_creatives_for: { Args: { p_user: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never
