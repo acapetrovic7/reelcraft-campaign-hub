@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageHeader, Stat } from "@/components/PageHeader";
+import { Stat } from "@/components/PageHeader";
 import { belgradeToday, campaignMetrics, eur, fmtDate, isOverdue, labelOf, CREATIVE_STATUSES, useRows, useSave, plural } from "@/lib/crm";
 import { ClientHealthBlock } from "@/components/ClientHealth";
 import { RetentionBlock } from "@/components/RetentionBlock";
@@ -11,7 +11,7 @@ import { RecordDialog, useDialog } from "@/components/RecordDialog";
 import { taskFields } from "@/lib/fields";
 import { contractedRetainers } from "@/lib/operations";
 import { calendarItems } from "@/lib/agency";
-import { RevenueChart } from "@/components/RevenueChart";
+import { ReceivablesHero } from "@/components/ReceivablesHero";
 
 export const Route = createFileRoute("/_authenticated/pregled")({
   head: () => ({
@@ -53,8 +53,8 @@ function Dashboard() {
 
   return (
     <div>
-      <PageHeader title="Pregled agencije" subtitle="Klijenti, produkcija i rezultati." action={<Button variant="default" onClick={() => taskDialog.create()}><Plus /> Novi zadatak</Button>} />
-      <section className="dashboard-section mb-5"><h2 className="mb-3 text-sm font-medium">Zahteva pažnju</h2><div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+      <ReceivablesHero invoices={invoices} clients={clients} />
+      <section className="dashboard-section mb-5 mt-8"><div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg font-medium">Zahteva pažnju</h2><Button variant="default" className="rounded-full" onClick={() => taskDialog.create()}><Plus /> Novi zadatak</Button></div><div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
         <Link to="/zadaci" className="text-destructive">Kasni zadataka: {tasks.filter((t) => !t.done && isOverdue(t.due_date)).length}</Link>
         <Link to="/kalendar" className="text-primary">Danas: {calendarItems(events,tasks,creatives,clients).filter((i) => i.date === today).length}</Link>
         <Link to="/leadovi" className="text-warning">Kasni kontakt: {pipeline.filter((c) => isOverdue(c.next_contact_date)).length}</Link>
@@ -134,7 +134,6 @@ function Dashboard() {
           </div>
         </section>
       </div>
-      <RevenueChart invoices={invoices} />
       <RecordDialog table="tasks" title="zadatak" fields={taskFields} {...taskDialog} />
     </div>
   );

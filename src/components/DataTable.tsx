@@ -20,19 +20,19 @@ export function DataTable<T extends { id: string }>({
   if (rows.length === 0)
     return <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{empty}</div>;
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
+    <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b bg-secondary/50 text-left text-xs text-muted-foreground">
+          <tr className="text-left text-sm text-muted-foreground [&>th]:bg-secondary [&>th:first-child]:rounded-l-xl [&>th:last-child]:rounded-r-xl">
             {cols.map((c) => (
-              <th key={c.label} className={`px-4 py-3 font-medium ${c.right ? "text-right" : ""}`}>{c.label}</th>
+              <th key={c.label} className={`px-4 py-3 font-normal ${c.right ? "text-right" : ""}`}>{c.label}</th>
             ))}
             {onDelete && <th />}
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id} onClick={() => onEdit(r)} className="cursor-pointer border-b last:border-0 hover:bg-accent/40">
+            <tr key={r.id} onClick={() => onEdit(r)} className="cursor-pointer border-b text-[15px] last:border-0 hover:bg-accent/50">
               {cols.map((c) => (
                 <td key={c.label} className={`px-4 py-3 ${c.right ? "text-right tabular-nums" : ""}`}>{c.cell(r)}</td>
               ))}
