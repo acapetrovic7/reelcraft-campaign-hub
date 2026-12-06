@@ -191,3 +191,21 @@ export const prospectFields: Field[] = [
   { name: "angle", label: "Ugao za prvu poruku", type: "textarea" },
   { name: "notes", label: "Beleške", type: "textarea" },
 ];
+
+/** Podaci agencije koji idu u zaglavlje PDF fakture. */
+export const companyFields: Field[] = [
+  { name: "company_name", label: "Naziv firme (kako ide na fakturu)", required: true },
+  { name: "company_address", label: "Adresa", half: true },
+  { name: "company_city", label: "Mesto i poštanski broj", half: true },
+  { name: "company_pib", label: "PIB", half: true },
+  { name: "company_mb", label: "Matični broj", half: true },
+  { name: "company_account", label: "Tekući račun", half: true },
+  { name: "company_bank", label: "Banka", half: true },
+  { name: "company_email", label: "Email", half: true },
+  { name: "company_phone", label: "Telefon", half: true },
+  { name: "company_website", label: "Sajt", half: true },
+  { name: "invoice_place", label: "Mesto izdavanja fakture", half: true },
+  { name: "invoice_signatory", label: "Ime osobe koja fakturiše", half: true },
+  { name: "vat_rate", label: "PDV (%) — 0 ako nisi u sistemu PDV-a", type: "number", half: true },
+  { name: "invoice_note", label: "Napomena na svakoj fakturi", type: "textarea" },
+];

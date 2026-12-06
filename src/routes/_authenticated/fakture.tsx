@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { useState } from "react";
+import { Building2, FileDown, Plus } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageHeader, Stat } from "@/components/PageHeader";
 import { DataTable } from "@/components/DataTable";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
-import { invoiceFields } from "@/lib/fields";
-import { INVOICE_STATUSES, belgradeToday, eur, fmtDate, isOverdue, labelOf, money, useRemove, useRows, useBillRetainers } from "@/lib/crm";
+import { companyFields } from "@/lib/fields";
+import { InvoiceBuilder } from "@/components/InvoiceBuilder";
+import { downloadInvoicePdf } from "@/lib/invoice-pdf";
+import { INVOICE_STATUSES, belgradeToday, eur, fmtDate, isOverdue, labelOf, money, useRemove, useRows, useBillRetainers, useSave, type Row } from "@/lib/crm";
 
 export const Route = createFileRoute("/_authenticated/fakture")({
   head: () => ({
@@ -26,7 +30,18 @@ function Invoices() {
   const clients = useRows("clients").data ?? [];
   const remove = useRemove("invoices");
   const billing = useBillRetainers();
-  const dlg = useDialog();
+  const save = useSave("invoices");
+  const settings = (useRows("agency_settings").data ?? [])[0];
+  const company = useDialog();
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const [editing, setEditing] = useState<Row<"invoices"> | undefined>();
+  const open = (r?: Row<"invoices">) => { setEditing(r); setBuilderOpen(true); };
+  const pdf = async (r: Row<"invoices">) => {
+    const c = clients.find((x) => x.id === r.client_id);
+    if (!c) { toast.error("Faktura nema klijenta."); return; }
+    try { await downloadInvoicePdf({ invoice: r, buyer: c, issuer: settings ?? {} }); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "PDF nije napravljen"); }
+  };
   // Zbirovi su u EUR; fakture u drugoj valuti se prikazuju posebno.
   const eurRows = data.filter((i) => (i.currency ?? "EUR") === "EUR");
   const other = data.filter((i) => (i.currency ?? "EUR") !== "EUR" && i.status === "unpaid");
@@ -37,11 +52,12 @@ function Invoices() {
     <div>
       <PageHeader
         title="Fakture"
-        subtitle="Retaineri i naplata. Retaineri se fakturišu automatski 1. u mesecu (ako je cron uključen), a dugme radi isto ručno."
+        subtitle="Napravi fakturu, preuzmi PDF i prati naplatu. Retaineri se fakturišu automatski 1. u mesecu (ako je cron uključen)."
         action={
           <div className="flex gap-2">
             <Button variant="secondary" disabled={billing.isPending} onClick={() => billing.mutate()}>Fakturiši retainere za ovaj mesec</Button>
-            <Button onClick={() => dlg.create()}><Plus className="h-4 w-4" /> Nova faktura</Button>
+            <Button variant="secondary" onClick={() => (settings ? company.edit({ ...settings }) : company.create({ hourly_cost: 15, target_margin_pct: 40, invoice_due_days: 7, vat_rate: 0, invoice_note: "Obveznik nije u sistemu PDV-a." }))}><Building2 className="h-4 w-4" /> Podaci firme</Button>
+            <Button onClick={() => open()}><Plus className="h-4 w-4" /> Nova faktura</Button>
           </div>
         }
       />
@@ -53,7 +69,7 @@ function Invoices() {
       <DataTable
         rows={data}
         empty="Još nema faktura."
-        onEdit={dlg.edit}
+        onEdit={(r) => open(r)}
         onDelete={(r) => remove.mutate(r.id)}
         cols={[
           { label: "Broj", cell: (r) => <span className="tabular-nums text-muted-foreground">{r.invoice_number ?? "—"}</span> },
@@ -65,7 +81,7 @@ function Invoices() {
             cell: (r) =>
               r.status === "unpaid" ? (
                 <Button variant="outline" size="sm"
-                  onClick={(e) => { e.stopPropagation(); dlg.edit({ ...r, status: "paid", paid_date: belgradeToday() }); }}
+                  onClick={(e) => { e.stopPropagation(); save.mutate({ id: r.id, values: { status: "paid", paid_date: belgradeToday() } }); }}
                 >
                   Označi plaćeno
                 </Button>
@@ -74,9 +90,11 @@ function Invoices() {
               ),
           },
           { label: "Iznos", right: true, cell: (r) => money(r.amount, r.currency) },
+          { label: "PDF", right: true, cell: (r) => <Button variant="ghost" size="icon" aria-label={`Preuzmi PDF ${r.invoice_number ?? ""}`} onClick={(e) => { e.stopPropagation(); void pdf(r); }}><FileDown className="h-4 w-4" /></Button> },
         ]}
       />
-      <RecordDialog table="invoices" title="faktura" fields={invoiceFields} {...dlg} />
+      <InvoiceBuilder open={builderOpen} onOpenChange={setBuilderOpen} invoice={editing} />
+      <RecordDialog table="agency_settings" title="podaci firme za fakture" fields={companyFields} {...company} />
     </div>
   );
 }

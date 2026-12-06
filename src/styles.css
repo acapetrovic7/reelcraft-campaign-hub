@@ -146,3 +146,9 @@ main { min-width: 0; }
   box-shadow: var(--glow);
 }
 
+
+@media print {
+  .workspace-backdrop { display: none; }
+  body { background: white; }
+  .app-panel { box-shadow: none; }
+}

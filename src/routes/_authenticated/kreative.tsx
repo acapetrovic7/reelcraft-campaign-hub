@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { ExternalLink, Plus, Trophy, Columns3, CalendarPlus, Check, RotateCcw, Sparkles, FileText } from "lucide-react";
+import { ExternalLink, Plus, Trophy, Columns3, CalendarPlus, Check, RotateCcw, Sparkles, FileText, Lightbulb } from "lucide-react";
+import { BriefDialog, HooksView, type BriefStart } from "@/components/Hooks";
 import { ScriptDialog, ScriptsView } from "@/components/Scripts";
 import { scriptSeconds } from "@/lib/content";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,10 @@ function Creatives() {
   const [hookType, setHookType] = useState("");
   const plan = usePlanCreatives();
   const clientOf = (id: string | null) => clients.find((x) => x.id === id);
-  const [view, setView] = useState<"production" | "winners" | "scripts">("production");
+  const [view, setView] = useState<"production" | "winners" | "scripts" | "hooks">("production");
+  const [briefOpen, setBriefOpen] = useState(false);
+  const [briefStart, setBriefStart] = useState<BriefStart>();
+  const openBrief = (start?: BriefStart) => { setBriefStart(start ?? { clientId: client }); setBriefOpen(true); };
   const [scriptFor, setScriptFor] = useState<(typeof data)[number] | undefined>();
   const people = [...new Set(data.map((c) => c.responsible_person).filter(Boolean))] as string[];
   const items = data.filter((c) => !c.is_template).filter((c) => (!client || c.client_id === client) && (!kind || c.kind === kind) && (!person || c.responsible_person === person));
@@ -51,6 +55,7 @@ function Creatives() {
         subtitle="VSL reelovi i static oglasi — od ideje do winnera."
         action={<div className="flex flex-wrap gap-2">
           <Button variant="secondary" disabled={plan.isPending} onClick={() => plan.mutate()} title="Za svakog aktivnog klijenta pravi kartice po kvoti paketa (VSL + statika), sa rokovima kroz mesec. Ne pravi duplikate."><CalendarPlus className="h-4 w-4" /> Isplaniraj ovaj mesec</Button>
+          <Button variant="secondary" onClick={() => openBrief()}><Sparkles className="h-4 w-4" /> Brief generator</Button>
           <Button onClick={() => dlg.create({ client_id: client })}><Plus className="h-4 w-4" /> Nova kreativa</Button>
         </div>}
       />
@@ -59,6 +64,7 @@ function Creatives() {
           <Button variant={view === "production" ? "secondary" : "ghost"} aria-pressed={view === "production"} onClick={() => setView("production")}><Columns3 className="h-4 w-4" /> Produkcija</Button>
           <Button variant={view === "winners" ? "secondary" : "ghost"} aria-pressed={view === "winners"} onClick={() => setView("winners")}><Trophy className="h-4 w-4" /> Pobednici ({winners.length})</Button>
           <Button variant={view === "scripts" ? "secondary" : "ghost"} aria-pressed={view === "scripts"} onClick={() => setView("scripts")}><FileText className="h-4 w-4" /> Skripte</Button>
+          <Button variant={view === "hooks" ? "secondary" : "ghost"} aria-pressed={view === "hooks"} onClick={() => setView("hooks")}><Lightbulb className="h-4 w-4" /> Hookovi</Button>
         </div>
         <select value={client} onChange={(e) => setClient(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
           <option value="">Svi klijenti</option>
@@ -84,7 +90,7 @@ function Creatives() {
           <div className="mt-2 flex flex-wrap gap-2">{candidates.map((c) => <Button key={c.id} size="sm" variant="secondary" onClick={() => dlg.edit({ ...c, result_status: "winner" })}>{c.title}</Button>)}</div>
         </div>
       )}
-      {view === "scripts" ? <ScriptsView creatives={data} clientFilter={client} /> : view === "winners" ? (
+      {view === "hooks" ? <HooksView creatives={data} clients={clients} clientFilter={client} onUse={openBrief} /> : view === "scripts" ? <ScriptsView creatives={data} clientFilter={client} /> : view === "winners" ? (
         winners.length === 0 ? <div className="border border-dashed rounded-lg p-10 text-center text-sm text-muted-foreground">Nema pobedničkih kreativa za izabrane filtere.</div> :
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {winners.map((c) => (
@@ -146,6 +152,7 @@ function Creatives() {
         )}
       />}
       <RecordDialog table="creatives" title="kreativa" fields={creativeFields} {...dlg} />
+      <BriefDialog open={briefOpen} onOpenChange={setBriefOpen} start={briefStart} clients={clients} creatives={data} />
       <ScriptDialog open={!!scriptFor} onOpenChange={(o) => !o && setScriptFor(undefined)} creative={scriptFor} />
     </div>
   );
