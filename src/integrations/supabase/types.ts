@@ -16,29 +16,71 @@ export type Database = {
     Tables: {
       agency_settings: {
         Row: {
+          company_account: string | null
+          company_address: string | null
+          company_bank: string | null
+          company_city: string | null
+          company_email: string | null
+          company_mb: string | null
+          company_name: string | null
+          company_phone: string | null
+          company_pib: string | null
+          company_website: string | null
           created_at: string
           hourly_cost: number
           id: string
           invoice_due_days: number
+          invoice_note: string | null
+          invoice_place: string | null
+          invoice_signatory: string | null
           target_margin_pct: number
           user_id: string
+          vat_rate: number
         }
         ComputedFields: never
         Insert: {
+          company_account?: string | null
+          company_address?: string | null
+          company_bank?: string | null
+          company_city?: string | null
+          company_email?: string | null
+          company_mb?: string | null
+          company_name?: string | null
+          company_phone?: string | null
+          company_pib?: string | null
+          company_website?: string | null
           created_at?: string
           hourly_cost?: number
           id?: string
           invoice_due_days?: number
+          invoice_note?: string | null
+          invoice_place?: string | null
+          invoice_signatory?: string | null
           target_margin_pct?: number
           user_id?: string
+          vat_rate?: number
         }
         Update: {
+          company_account?: string | null
+          company_address?: string | null
+          company_bank?: string | null
+          company_city?: string | null
+          company_email?: string | null
+          company_mb?: string | null
+          company_name?: string | null
+          company_phone?: string | null
+          company_pib?: string | null
+          company_website?: string | null
           created_at?: string
           hourly_cost?: number
           id?: string
           invoice_due_days?: number
+          invoice_note?: string | null
+          invoice_place?: string | null
+          invoice_signatory?: string | null
           target_margin_pct?: number
           user_id?: string
+          vat_rate?: number
         }
         Relationships: []
       }
@@ -284,6 +326,9 @@ export type Database = {
           id: string
           month: string
           planned_hours: number
+          report_next_steps: string | null
+          report_published: boolean
+          report_summary: string | null
           user_id: string
         }
         ComputedFields: never
@@ -296,6 +341,9 @@ export type Database = {
           id?: string
           month: string
           planned_hours?: number
+          report_next_steps?: string | null
+          report_published?: boolean
+          report_summary?: string | null
           user_id?: string
         }
         Update: {
@@ -307,6 +355,9 @@ export type Database = {
           id?: string
           month?: string
           planned_hours?: number
+          report_next_steps?: string | null
+          report_published?: boolean
+          report_summary?: string | null
           user_id?: string
         }
         Relationships: [
@@ -369,6 +420,11 @@ export type Database = {
           ad_budget: number | null
           angle: string | null
           archived: boolean
+          billing_address: string | null
+          billing_city: string | null
+          billing_mb: string | null
+          billing_name: string | null
+          billing_pib: string | null
           business_type: string
           churn_reason: string | null
           churned_at: string | null
@@ -402,6 +458,8 @@ export type Database = {
           pkg_reports: number
           pkg_static: number
           pkg_video: number
+          portal_enabled: boolean
+          portal_token: string | null
           primary_kpi: string | null
           priority: number | null
           product: string | null
@@ -419,6 +477,11 @@ export type Database = {
           ad_budget?: number | null
           angle?: string | null
           archived?: boolean
+          billing_address?: string | null
+          billing_city?: string | null
+          billing_mb?: string | null
+          billing_name?: string | null
+          billing_pib?: string | null
           business_type?: string
           churn_reason?: string | null
           churned_at?: string | null
@@ -452,6 +515,8 @@ export type Database = {
           pkg_reports?: number
           pkg_static?: number
           pkg_video?: number
+          portal_enabled?: boolean
+          portal_token?: string | null
           primary_kpi?: string | null
           priority?: number | null
           product?: string | null
@@ -468,6 +533,11 @@ export type Database = {
           ad_budget?: number | null
           angle?: string | null
           archived?: boolean
+          billing_address?: string | null
+          billing_city?: string | null
+          billing_mb?: string | null
+          billing_name?: string | null
+          billing_pib?: string | null
           business_type?: string
           churn_reason?: string | null
           churned_at?: string | null
@@ -501,6 +571,8 @@ export type Database = {
           pkg_reports?: number
           pkg_static?: number
           pkg_video?: number
+          portal_enabled?: boolean
+          portal_token?: string | null
           primary_kpi?: string | null
           priority?: number | null
           product?: string | null
@@ -671,10 +743,15 @@ export type Database = {
           due_date: string | null
           id: string
           invoice_number: string | null
+          issue_date: string | null
+          items: NonNullable<Json>
+          note: string | null
           paid_date: string | null
           retainer_month: string | null
+          service_date: string | null
           status: string
           user_id: string
+          vat_rate: number
         }
         ComputedFields: never
         Insert: {
@@ -686,10 +763,15 @@ export type Database = {
           due_date?: string | null
           id?: string
           invoice_number?: string | null
+          issue_date?: string | null
+          items?: NonNullable<Json>
+          note?: string | null
           paid_date?: string | null
           retainer_month?: string | null
+          service_date?: string | null
           status?: string
           user_id?: string
+          vat_rate?: number
         }
         Update: {
           amount?: number
@@ -700,10 +782,15 @@ export type Database = {
           due_date?: string | null
           id?: string
           invoice_number?: string | null
+          issue_date?: string | null
+          items?: NonNullable<Json>
+          note?: string | null
           paid_date?: string | null
           retainer_month?: string | null
+          service_date?: string | null
           status?: string
           user_id?: string
+          vat_rate?: number
         }
         Relationships: [
           {
