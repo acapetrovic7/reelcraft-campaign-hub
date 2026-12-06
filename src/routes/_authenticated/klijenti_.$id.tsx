@@ -1,13 +1,16 @@
+import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Pencil, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Stat } from "@/components/PageHeader";
 import { isExistingClient } from "@/lib/agency";
 import { RecordDialog, useDialog } from "@/components/RecordDialog";
-import { campaignFields, clientFields, creativeFields, invoiceFields, taskFields } from "@/lib/fields";
+import { campaignFields, clientFields, creativeFields, taskFields } from "@/lib/fields";
+import { InvoiceBuilder } from "@/components/InvoiceBuilder";
+import { ClientPortal } from "@/components/ClientPortal";
 import {
   BUSINESS_TYPES, CAMPAIGN_STATUSES, CLIENT_STAGES, CREATIVE_KINDS, CREATIVE_STATUSES, INVOICE_STATUSES, PACKAGES, CHURN_REASONS, money,
-  campaignMetrics, eur, fmtDate, labelOf, useSave, useRows,
+  campaignMetrics, eur, fmtDate, labelOf, useSave, useRows, type Row,
 } from "@/lib/crm";
 
 import { Activities, DeliveryAndProfit, Onboarding } from "@/components/ClientOps";
@@ -38,7 +41,9 @@ function ClientDetail() {
   const history = (useRows("client_stage_history").data ?? []).filter((h) => h.client_id === id);
   const save = useSave("clients");
   const edit = useDialog();
-  const cr = useDialog(), ca = useDialog(), inv = useDialog(), tk = useDialog();
+  const cr = useDialog(), ca = useDialog(), tk = useDialog();
+  const [invOpen, setInvOpen] = useState(false);
+  const [invEdit, setInvEdit] = useState<Row<"invoices"> | undefined>();
 
   if (!client) return <p className="text-muted-foreground">Učitavanje…</p>;
   const spend = campaigns.reduce((s, c) => s + Number(c.spend), 0);
@@ -92,9 +97,9 @@ function ClientDetail() {
             return <RowItem key={c.id} onClick={() => ca.edit(c)} left={c.name} mid={labelOf(CAMPAIGN_STATUSES, c.status)} right={m.roas != null ? `${m.roas.toFixed(2)}x` : eur(c.spend)} />;
           })}
         </Section>
-        <Section title="Fakture" onAdd={() => inv.create({ client_id: id })}>
+        <Section title="Fakture" onAdd={() => { setInvEdit(undefined); setInvOpen(true); }}>
           {invoices.map((i) => (
-            <RowItem key={i.id} onClick={() => inv.edit(i)} left={`${i.invoice_number ? i.invoice_number + " · " : ""}${i.description}`} mid={labelOf(INVOICE_STATUSES, i.status)} right={money(i.amount, i.currency)} />
+            <RowItem key={i.id} onClick={() => { setInvEdit(i); setInvOpen(true); }} left={`${i.invoice_number ? i.invoice_number + " · " : ""}${i.description}`} mid={labelOf(INVOICE_STATUSES, i.status)} right={money(i.amount, i.currency)} />
           ))}
         </Section>
         <Section title="Otvoreni zadaci" onAdd={() => tk.create({ client_id: id })}>
@@ -103,6 +108,8 @@ function ClientDetail() {
           ))}
         </Section>
       </div>
+
+      {isExistingClient(client.stage) && <ClientPortal client={client} />}
 
       {history.length > 0 && (
         <section className="dashboard-section mt-6">
@@ -117,7 +124,7 @@ function ClientDetail() {
       <RecordDialog table="clients" title="klijent" fields={clientFields} {...edit} />
       <RecordDialog table="creatives" title="kreativa" fields={creativeFields} {...cr} />
       <RecordDialog table="campaigns" title="kampanja" fields={campaignFields} {...ca} />
-      <RecordDialog table="invoices" title="faktura" fields={invoiceFields} {...inv} />
+      <InvoiceBuilder open={invOpen} onOpenChange={setInvOpen} invoice={invEdit} defaultClientId={id} />
       <RecordDialog table="tasks" title="zadatak" fields={taskFields} {...tk} />
     </div>
   );

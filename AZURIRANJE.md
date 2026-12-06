@@ -1,3 +1,42 @@
+# AdDesk: ažuriranje „fakture, portal i kreative“
+
+## Šta je novo
+
+**Fakture u PDF-u**
+- „Nova faktura“ je sada generator: izabereš klijenta, dodaš stavke (brza dugmad: retainer, VSL reel, static ad, snimanje, setup), datume, PDV i napomenu. Zatim „Pregled PDF“ ili „Sačuvaj i preuzmi PDF“.
+- Podaci kupca (naziv firme, adresa, PIB, MB) unose se u fakturu i pamte na klijentu.
+- Dugme **Podaci firme** na stranici Fakture: naziv, adresa, PIB, MB, tekući račun, banka, mesto izdavanja, PDV i napomena („Obveznik nije u sistemu PDV-a.“). Ovo ide u zaglavlje svake fakture.
+- Svaka faktura u listi ima dugme za preuzimanje PDF-a. Stare fakture bez stavki dobijaju jednu stavku iz opisa.
+
+**Portal za klijente** (profil klijenta → „Portal za klijenta“)
+- Uključiš portal i kopiraš link. Klijent ga otvara bez prijave i:
+  - odobrava kreative ili traži izmene uz komentar;
+  - vidi mesečne izveštaje (može da ih sačuva kao PDF);
+  - vidi fakture i preuzima PDF.
+- Kad klijent odobri kreativu, ona prelazi u „Spremna“. Kad traži izmene, vraća se u montažu, broj rundi raste, a u Zadacima nastaje zadatak sa njegovim komentarom. Sve se beleži i u aktivnostima klijenta.
+- Link može da se zameni novim (stari prestaje da radi) ili da se portal isključi.
+
+**Mesečni izveštaj** (profil klijenta, ispod portala)
+- Brojke se računaju same: potrošnja, prihod i ROAS ili leadovi i CPL iz izveštaja kampanja, plus isporučene kreative u odnosu na paket i pobednici meseca.
+- Ti dopišeš „Šta smo uradili“ i „Plan za sledeći mesec“, uključiš „Objavi u portalu“ i sačuvaš.
+
+**Kreative**
+- **Brief generator**: od podataka o klijentu (proizvod, publika, ugao) pravi brief, kostur skripte po sekundama i CTA, uz reference na tvoje pobednike. „Napravi kreativu“ je ubacuje u kolonu Scenario.
+- **Hookovi**: tvoji hookovi poređani po rezultatu (Winner, ROAS, CPA) i 22 šablona po tipu hooka, za e-commerce i lead gen. Kad izabereš klijenta, šabloni se popune njegovim podacima.
+
+## Kako da pustiš izmene
+
+1. **Migracija baze:** `drizzle/migrations/0008_invoices_portal_reports.sql`. Samo dodaje kolone, postojeći podaci ostaju. U Lovable-u je pokreni kao SQL migraciju (ili zalepi sadržaj u Lovable i zatraži da je primeni). Bez nje nova faktura, portal i izveštaj javljaju grešku, a ostatak CRM-a radi normalno.
+2. Na stranici Fakture otvori **Podaci firme** i unesi podatke za fakturu.
+3. Na profilu klijenta unesi podatke za fakturu (ili ih upiši pri prvoj fakturi), uključi portal i pošalji link klijentu.
+
+## Šta još nije urađeno
+- Automatski uvoz rezultata iz Meta Ads API-ja (traži Meta token i app).
+- Rad u timu (workspace + uloge).
+- Slanje fakture mejlom direktno iz CRM-a (za sada: preuzmi PDF ili pošalji link na portal).
+
+---
+
 # AdDesk: ažuriranje „retencija i automatizacija“
 
 ## Šta je novo
