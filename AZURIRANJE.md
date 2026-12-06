@@ -80,3 +80,13 @@
 - Automatski uvoz rezultata iz Meta Ads API-ja (traži Meta token i app). Do tada se test metrike unose ručno.
 - Javni link za klijenta: odobravanje kreativa i izveštaj bez logovanja.
 - Rad u timu (workspace + uloge). Za sada svaki korisnik vidi samo svoje podatke.
+
+## AI pisač skripti (Claude)
+
+U **Kreative → Brief generator** izaberi klijenta i klikni **Napiši sa AI**. Claude piše 5 hookova, celu skriptu po scenama, CTA i objašnjenje ugla. Koristi podatke klijenta, polja iz forme, polje „Napomene za AI“ i do 3 Winner kreative tog klijenta.
+
+Podešavanje (jednom):
+1. Na console.anthropic.com napravi API ključ i dopuni kredit.
+2. U Lovable-u: **Settings → Secrets** dodaj `ANTHROPIC_API_KEY` sa tim ključem. Ključ nikad ne lepi u chat i ne stavljaj ga u kod.
+
+Bez ključa dugme javlja da AI nije podešen, a ostatak brief generatora radi kao i do sada. Ključ ostaje na serveru (`/api/ai/script`) i ne ide u browser. Uključene su serverske rezervne opcije (`fallbacks: "default"`): ako model odbije zahtev, Anthropic ga automatski pokuša na rezervnom modelu.

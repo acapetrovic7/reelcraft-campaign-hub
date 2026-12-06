@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Copy, Sparkles, Trophy, Wand2 } from "lucide-react";
+import { Bot, Copy, Loader2, Sparkles, Trophy, Wand2 } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BUSINESS_TYPES, CREATIVE_KINDS, HOOK_TYPES, eur, labelOf, useSave, type Row } from "@/lib/crm";
 import { buildBrief, fillHook, hookTemplatesFor } from "@/lib/briefs";
+import type { AiScript } from "@/lib/ai-script";
+import { supabase } from "@/integrations/supabase/client";
 
 type Creative = Row<"creatives">;
 type Client = Row<"clients">;
@@ -104,6 +106,9 @@ export function BriefDialog({ open, onOpenChange, start, clients, creatives }: {
   const [result, setResult] = useState("");
   const [offer, setOffer] = useState("");
   const [title, setTitle] = useState("");
+  const [notes, setNotes] = useState("");
+  const [ai, setAi] = useState<AiScript | null>(null);
+  const [writing, setWriting] = useState(false);
   const client = clients.find((c) => c.id === clientId);
 
   useEffect(() => {
@@ -111,7 +116,7 @@ export function BriefDialog({ open, onOpenChange, start, clients, creatives }: {
     setClientId(start?.clientId ?? "");
     setHook(start?.hook ?? "");
     setHookType(start?.hookType ?? "");
-    setKind("vsl"); setResult(""); setOffer(""); setTitle("");
+    setKind("vsl"); setResult(""); setOffer(""); setTitle(""); setNotes(""); setAi(null);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setAudience(client?.segment ?? ""); setProblem(client?.angle ?? ""); }, [clientId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -123,7 +128,30 @@ export function BriefDialog({ open, onOpenChange, start, clients, creatives }: {
     .map((c) => ({ title: c.title, hook: c.hook, reason: c.winner_reason })), [creatives, clientId, hookType, client, clients]);
   const suggestions = client ? hookTemplatesFor(client.business_type, hookType).slice(0, 4).map((t) => fillHook(t.text, { product: client.product, audience, problem, result, offer })) : [];
 
-  const out = client ? buildBrief({ client, kind, hookType, hook, offer, audience, problem, result, references }) : null;
+  const base = client ? buildBrief({ client, kind, hookType, hook, offer, audience, problem, result, references }) : null;
+  const out = base && ai ? { brief: base.brief, script: ai.script, cta: ai.cta } : base;
+
+  const writeWithAi = async () => {
+    if (!client) { toast.error("Izaberite klijenta."); return; }
+    setWriting(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch("/api/ai/script", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` },
+        body: JSON.stringify({ clientId: client.id, kind, hookType, hook, audience, problem, result, offer, notes }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) { toast.error(body.error ?? "AI trenutno ne radi."); return; }
+      setAi(body as AiScript);
+      if (!title.trim() && body.title) setTitle(body.title);
+      toast.success("Skripta je napisana");
+    } catch {
+      toast.error("Nema veze sa serverom.");
+    } finally {
+      setWriting(false);
+    }
+  };
 
   const create = async () => {
     if (!client || !out) { toast.error("Izaberite klijenta."); return; }
@@ -151,13 +179,25 @@ export function BriefDialog({ open, onOpenChange, start, clients, creatives }: {
             <div className="col-span-2"><Label htmlFor="br-prob">Problem / ugao</Label><Input id="br-prob" value={problem} onChange={(e) => setProblem(e.target.value)} /></div>
             <div><Label htmlFor="br-res">Dokaz / rezultat</Label><Input id="br-res" value={result} onChange={(e) => setResult(e.target.value)} placeholder="npr. 4.8★ od 1.200 kupaca" /></div>
             <div><Label htmlFor="br-off">Ponuda</Label><Input id="br-off" value={offer} onChange={(e) => setOffer(e.target.value)} placeholder="npr. -20% + besplatna dostava" /></div>
+            <div className="col-span-2"><Label htmlFor="br-notes">Napomene za AI (opciono)</Label><Textarea id="br-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="npr. snima vlasnica salona, opušten ton, pomeni besplatne konsultacije" /></div>
             <div className="col-span-2"><Label htmlFor="br-title">Naziv kreative (opciono)</Label><Input id="br-title" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
           </div>
           <div className="space-y-3">
             {!out ? <p className="rounded-2xl bg-secondary px-5 py-16 text-center text-sm text-muted-foreground">Izaberi klijenta da vidiš brief.</p> : <>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/25 bg-primary/5 p-3">
+                <p className="text-sm">{ai ? "AI je napisao skriptu. Možeš da menjaš polja i napišeš ponovo." : "Neka AI napiše celu skriptu po ovim podacima."}</p>
+                <Button size="sm" variant={ai ? "outline" : "default"} disabled={writing} onClick={writeWithAi}>{writing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />}{writing ? "Piše…" : ai ? "Napiši ponovo" : "Napiši sa AI"}</Button>
+              </div>
+              {ai && ai.hooks.length > 0 && (
+                <div className="rounded-2xl bg-secondary p-4">
+                  <h3 className="mb-2 text-sm font-medium">AI hookovi <span className="font-normal text-muted-foreground">· klikni da ga staviš kao hook</span></h3>
+                  <div className="flex flex-wrap gap-1.5">{ai.hooks.map((h) => <button key={h.text} type="button" onClick={() => setHook(h.text)} aria-pressed={hook === h.text} className="rounded-full bg-background px-3 py-1 text-left text-xs hover:bg-accent aria-pressed:bg-primary aria-pressed:text-primary-foreground"><span className="opacity-60">{h.type}:</span> {h.text}</button>)}</div>
+                </div>
+              )}
               <Block title="Brief" text={out.brief} />
-              <Block title="Kostur skripte" text={out.script} />
+              <Block title={ai ? "Skripta (AI)" : "Kostur skripte"} text={out.script} />
               <Block title="CTA" text={out.cta} />
+              {ai?.notes && <Block title="Zašto ovaj ugao" text={ai.notes} />}
             </>}
           </div>
         </div>

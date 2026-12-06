@@ -23,6 +23,7 @@ import { Route as AuthenticatedProspektiRouteImport } from './routes/_authentica
 import { Route as AuthenticatedZadaciRouteImport } from './routes/_authenticated/zadaci'
 import { Route as PortalTokenRouteImport } from './routes/portal.$token'
 import { Route as AuthenticatedKlijentiIdRouteImport } from './routes/_authenticated/klijenti_.$id'
+import { Route as ApiAiScriptRouteImport } from './routes/api/ai/script'
 import { Route as ApiCronDailyRouteImport } from './routes/api/cron/daily'
 import { Route as ApiPortalTokenRouteImport } from './routes/api/portal/$token'
 
@@ -95,6 +96,11 @@ const AuthenticatedKlijentiIdRoute = AuthenticatedKlijentiIdRouteImport.update({
   path: '/klijenti/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiAiScriptRoute = ApiAiScriptRouteImport.update({
+  id: '/api/ai/script',
+  path: '/api/ai/script',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCronDailyRoute = ApiCronDailyRouteImport.update({
   id: '/api/cron/daily',
   path: '/api/cron/daily',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/zadaci': typeof AuthenticatedZadaciRoute
   '/portal/$token': typeof PortalTokenRoute
   '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
+  '/api/ai/script': typeof ApiAiScriptRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
 }
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/zadaci': typeof AuthenticatedZadaciRoute
   '/portal/$token': typeof PortalTokenRoute
   '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
+  '/api/ai/script': typeof ApiAiScriptRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
 }
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/_authenticated/zadaci': typeof AuthenticatedZadaciRoute
   '/portal/$token': typeof PortalTokenRoute
   '/_authenticated/klijenti_/$id': typeof AuthenticatedKlijentiIdRoute
+  '/api/ai/script': typeof ApiAiScriptRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
 }
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/zadaci'
     | '/portal/$token'
     | '/klijenti/$id'
+    | '/api/ai/script'
     | '/api/cron/daily'
     | '/api/portal/$token'
   fileRoutesByTo: FileRoutesByTo
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/zadaci'
     | '/portal/$token'
     | '/klijenti/$id'
+    | '/api/ai/script'
     | '/api/cron/daily'
     | '/api/portal/$token'
   id:
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/_authenticated/zadaci'
     | '/portal/$token'
     | '/_authenticated/klijenti_/$id'
+    | '/api/ai/script'
     | '/api/cron/daily'
     | '/api/portal/$token'
   fileRoutesById: FileRoutesById
@@ -219,6 +231,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   PortalTokenRoute: typeof PortalTokenRoute
+  ApiAiScriptRoute: typeof ApiAiScriptRoute
   ApiCronDailyRoute: typeof ApiCronDailyRoute
   ApiPortalTokenRoute: typeof ApiPortalTokenRoute
 }
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKlijentiIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/ai/script': {
+      id: '/api/ai/script'
+      path: '/api/ai/script'
+      fullPath: '/api/ai/script'
+      preLoaderRoute: typeof ApiAiScriptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cron/daily': {
       id: '/api/cron/daily'
       path: '/api/cron/daily'
@@ -374,6 +394,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   PortalTokenRoute: PortalTokenRoute,
+  ApiAiScriptRoute: ApiAiScriptRoute,
   ApiCronDailyRoute: ApiCronDailyRoute,
   ApiPortalTokenRoute: ApiPortalTokenRoute,
 }
