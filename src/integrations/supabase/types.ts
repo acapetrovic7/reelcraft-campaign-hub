@@ -16,20 +16,6 @@ export type Database = {
     Tables: {
       agency_settings: {
         Row: {
-          company_name: string | null
-          company_address: string | null
-          company_city: string | null
-          company_pib: string | null
-          company_mb: string | null
-          company_bank: string | null
-          company_account: string | null
-          company_email: string | null
-          company_phone: string | null
-          company_website: string | null
-          invoice_place: string | null
-          invoice_signatory: string | null
-          invoice_note: string | null
-          vat_rate: number
           created_at: string
           hourly_cost: number
           id: string
@@ -39,20 +25,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          company_name?: string | null
-          company_address?: string | null
-          company_city?: string | null
-          company_pib?: string | null
-          company_mb?: string | null
-          company_bank?: string | null
-          company_account?: string | null
-          company_email?: string | null
-          company_phone?: string | null
-          company_website?: string | null
-          invoice_place?: string | null
-          invoice_signatory?: string | null
-          invoice_note?: string | null
-          vat_rate?: number
           created_at?: string
           hourly_cost?: number
           id?: string
@@ -61,20 +33,6 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          company_name?: string | null
-          company_address?: string | null
-          company_city?: string | null
-          company_pib?: string | null
-          company_mb?: string | null
-          company_bank?: string | null
-          company_account?: string | null
-          company_email?: string | null
-          company_phone?: string | null
-          company_website?: string | null
-          invoice_place?: string | null
-          invoice_signatory?: string | null
-          invoice_note?: string | null
-          vat_rate?: number
           created_at?: string
           hourly_cost?: number
           id?: string
@@ -318,9 +276,6 @@ export type Database = {
       }
       client_months: {
         Row: {
-          report_summary: string | null
-          report_next_steps: string | null
-          report_published: boolean
           actual_hours: number
           client_id: string
           created_at: string
@@ -333,9 +288,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          report_summary?: string | null
-          report_next_steps?: string | null
-          report_published?: boolean
           actual_hours?: number
           client_id: string
           created_at?: string
@@ -347,9 +299,6 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          report_summary?: string | null
-          report_next_steps?: string | null
-          report_published?: boolean
           actual_hours?: number
           client_id?: string
           created_at?: string
@@ -417,34 +366,23 @@ export type Database = {
       }
       clients: {
         Row: {
-          billing_name: string | null
-          billing_address: string | null
-          billing_city: string | null
-          billing_pib: string | null
-          billing_mb: string | null
-          portal_token: string | null
-          portal_enabled: boolean
-          website: string | null
-          instagram: string | null
-          segment: string | null
-          priority: number | null
-          product: string | null
-          angle: string | null
-          contact_channel: string | null
-          followup_count: number
           ad_budget: number | null
+          angle: string | null
           archived: boolean
           business_type: string
           churn_reason: string | null
           churned_at: string | null
           collaboration_goal: string | null
+          contact_channel: string | null
           contact_name: string | null
           contract_end: string | null
           contract_start: string | null
           created_at: string
           delivery_scope: string | null
           email: string | null
+          followup_count: number
           id: string
+          instagram: string | null
           kpi_target: number | null
           last_contact_date: string | null
           lost_reason: string | null
@@ -465,43 +403,36 @@ export type Database = {
           pkg_static: number
           pkg_video: number
           primary_kpi: string | null
+          priority: number | null
+          product: string | null
           resources_link: string | null
           responsible_person: string | null
           satisfaction: number | null
+          segment: string | null
           source: string | null
           stage: string
           user_id: string
+          website: string | null
         }
         ComputedFields: never
         Insert: {
-          billing_name?: string | null
-          billing_address?: string | null
-          billing_city?: string | null
-          billing_pib?: string | null
-          billing_mb?: string | null
-          portal_token?: string | null
-          portal_enabled?: boolean
-          website?: string | null
-          instagram?: string | null
-          segment?: string | null
-          priority?: number | null
-          product?: string | null
-          angle?: string | null
-          contact_channel?: string | null
-          followup_count?: number
           ad_budget?: number | null
+          angle?: string | null
           archived?: boolean
           business_type?: string
           churn_reason?: string | null
           churned_at?: string | null
           collaboration_goal?: string | null
+          contact_channel?: string | null
           contact_name?: string | null
           contract_end?: string | null
           contract_start?: string | null
           created_at?: string
           delivery_scope?: string | null
           email?: string | null
+          followup_count?: number
           id?: string
+          instagram?: string | null
           kpi_target?: number | null
           last_contact_date?: string | null
           lost_reason?: string | null
@@ -522,42 +453,35 @@ export type Database = {
           pkg_static?: number
           pkg_video?: number
           primary_kpi?: string | null
+          priority?: number | null
+          product?: string | null
           resources_link?: string | null
           responsible_person?: string | null
           satisfaction?: number | null
+          segment?: string | null
           source?: string | null
           stage?: string
           user_id?: string
+          website?: string | null
         }
         Update: {
-          billing_name?: string | null
-          billing_address?: string | null
-          billing_city?: string | null
-          billing_pib?: string | null
-          billing_mb?: string | null
-          portal_token?: string | null
-          portal_enabled?: boolean
-          website?: string | null
-          instagram?: string | null
-          segment?: string | null
-          priority?: number | null
-          product?: string | null
-          angle?: string | null
-          contact_channel?: string | null
-          followup_count?: number
           ad_budget?: number | null
+          angle?: string | null
           archived?: boolean
           business_type?: string
           churn_reason?: string | null
           churned_at?: string | null
           collaboration_goal?: string | null
+          contact_channel?: string | null
           contact_name?: string | null
           contract_end?: string | null
           contract_start?: string | null
           created_at?: string
           delivery_scope?: string | null
           email?: string | null
+          followup_count?: number
           id?: string
+          instagram?: string | null
           kpi_target?: number | null
           last_contact_date?: string | null
           lost_reason?: string | null
@@ -578,20 +502,21 @@ export type Database = {
           pkg_static?: number
           pkg_video?: number
           primary_kpi?: string | null
+          priority?: number | null
+          product?: string | null
           resources_link?: string | null
           responsible_person?: string | null
           satisfaction?: number | null
+          segment?: string | null
           source?: string | null
           stage?: string
           user_id?: string
+          website?: string | null
         }
         Relationships: []
       }
       creatives: {
         Row: {
-          script: string | null
-          cta: string | null
-          is_template: boolean
           advertising_status: string
           approval_comment: string | null
           approval_sent_at: string | null
@@ -602,6 +527,7 @@ export type Database = {
           client_id: string | null
           completed_date: string | null
           created_at: string
+          cta: string | null
           ctr: number | null
           due_date: string | null
           hold_rate: number | null
@@ -609,6 +535,7 @@ export type Database = {
           hook_rate: number | null
           hook_type: string | null
           id: string
+          is_template: boolean
           kind: string
           link: string | null
           meta_ad_reference: string | null
@@ -619,6 +546,7 @@ export type Database = {
           responsible_person: string | null
           result_status: string
           revision_count: number
+          script: string | null
           status: string
           test_cpa: number | null
           test_roas: number | null
@@ -630,9 +558,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          script?: string | null
-          cta?: string | null
-          is_template?: boolean
           advertising_status?: string
           approval_comment?: string | null
           approval_sent_at?: string | null
@@ -643,6 +568,7 @@ export type Database = {
           client_id?: string | null
           completed_date?: string | null
           created_at?: string
+          cta?: string | null
           ctr?: number | null
           due_date?: string | null
           hold_rate?: number | null
@@ -650,6 +576,7 @@ export type Database = {
           hook_rate?: number | null
           hook_type?: string | null
           id?: string
+          is_template?: boolean
           kind?: string
           link?: string | null
           meta_ad_reference?: string | null
@@ -660,6 +587,7 @@ export type Database = {
           responsible_person?: string | null
           result_status?: string
           revision_count?: number
+          script?: string | null
           status?: string
           test_cpa?: number | null
           test_roas?: number | null
@@ -670,9 +598,6 @@ export type Database = {
           winner_reason?: string | null
         }
         Update: {
-          script?: string | null
-          cta?: string | null
-          is_template?: boolean
           advertising_status?: string
           approval_comment?: string | null
           approval_sent_at?: string | null
@@ -683,6 +608,7 @@ export type Database = {
           client_id?: string | null
           completed_date?: string | null
           created_at?: string
+          cta?: string | null
           ctr?: number | null
           due_date?: string | null
           hold_rate?: number | null
@@ -690,6 +616,7 @@ export type Database = {
           hook_rate?: number | null
           hook_type?: string | null
           id?: string
+          is_template?: boolean
           kind?: string
           link?: string | null
           meta_ad_reference?: string | null
@@ -700,6 +627,7 @@ export type Database = {
           responsible_person?: string | null
           result_status?: string
           revision_count?: number
+          script?: string | null
           status?: string
           test_cpa?: number | null
           test_roas?: number | null
@@ -735,11 +663,6 @@ export type Database = {
       }
       invoices: {
         Row: {
-          items: Json
-          issue_date: string | null
-          service_date: string | null
-          vat_rate: number
-          note: string | null
           amount: number
           client_id: string | null
           created_at: string
@@ -755,11 +678,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          items?: Json
-          issue_date?: string | null
-          service_date?: string | null
-          vat_rate?: number
-          note?: string | null
           amount?: number
           client_id?: string | null
           created_at?: string
@@ -774,11 +692,6 @@ export type Database = {
           user_id?: string
         }
         Update: {
-          items?: Json
-          issue_date?: string | null
-          service_date?: string | null
-          vat_rate?: number
-          note?: string | null
           amount?: number
           client_id?: string | null
           created_at?: string
