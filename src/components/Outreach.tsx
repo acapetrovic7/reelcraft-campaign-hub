@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, ExternalLink, Instagram, Mail, Megaphone } from "lucide-react";
+import { Check, Copy, ExternalLink, Facebook, Instagram, Mail, Megaphone } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -16,13 +16,17 @@ export const loadFirstTemplate = () => (typeof localStorage !== "undefined" && l
 export const saveFirstTemplate = (t: string) => localStorage.setItem(TEMPLATE_KEY, t);
 
 /** Brzi linkovi za firmu: njeni oglasi, sajt, Instagram. */
-export function ProspectLinks({ c }: { c: Pick<Row<"clients">, "name" | "website" | "instagram"> }) {
+export function ProspectLinks({ c }: { c: Pick<Row<"clients">, "name" | "website" | "instagram"> & { facebook?: string | null } }) {
   const site = websiteUrl(c.website);
+  const fb = websiteUrl(c.facebook);
+  const pageId = /facebook\.com\/(?:profile\.php\?id=)?(\d{6,})/.exec(fb)?.[1];
+  const ads = pageId ? `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=RS&view_all_page_id=${pageId}` : adLibraryUrl(c.name);
   const ig = instagramHandle(c.instagram);
   const cls = "inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary";
   return (
     <span className="flex flex-wrap gap-3">
-      <a className={cls} href={adLibraryUrl(c.name)} target="_blank" rel="noreferrer"><Megaphone className="h-3 w-3" /> Oglasi</a>
+      <a className={cls} href={ads} target="_blank" rel="noreferrer"><Megaphone className="h-3 w-3" /> Oglasi</a>
+      {fb && <a className={cls} href={fb} target="_blank" rel="noreferrer"><Facebook className="h-3 w-3" /> Facebook</a>}
       {site && <a className={cls} href={site} target="_blank" rel="noreferrer"><ExternalLink className="h-3 w-3" /> Sajt</a>}
       <a className={cls} href={ig ? `https://www.instagram.com/${ig}/` : instagramDmUrl(null, c.name)} target="_blank" rel="noreferrer"><Instagram className="h-3 w-3" /> {ig ? `@${ig}` : "Nađi na IG"}</a>
     </span>

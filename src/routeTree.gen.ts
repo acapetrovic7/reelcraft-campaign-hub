@@ -25,6 +25,7 @@ import { Route as PortalTokenRouteImport } from './routes/portal.$token'
 import { Route as AuthenticatedKlijentiIdRouteImport } from './routes/_authenticated/klijenti_.$id'
 import { Route as ApiCronDailyRouteImport } from './routes/api/cron/daily'
 import { Route as ApiPortalTokenRouteImport } from './routes/api/portal/$token'
+import { Route as ApiProspectLinkRouteImport } from './routes/api/prospect/link'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -105,6 +106,11 @@ const ApiPortalTokenRoute = ApiPortalTokenRouteImport.update({
   path: '/api/portal/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProspectLinkRoute = ApiProspectLinkRouteImport.update({
+  id: '/api/prospect/link',
+  path: '/api/prospect/link',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
+  '/api/prospect/link': typeof ApiProspectLinkRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/klijenti/$id': typeof AuthenticatedKlijentiIdRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
+  '/api/prospect/link': typeof ApiProspectLinkRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,6 +166,7 @@ export interface FileRoutesById {
   '/_authenticated/klijenti_/$id': typeof AuthenticatedKlijentiIdRoute
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
+  '/api/prospect/link': typeof ApiProspectLinkRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,6 +186,7 @@ export interface FileRouteTypes {
     | '/klijenti/$id'
     | '/api/cron/daily'
     | '/api/portal/$token'
+    | '/api/prospect/link'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/klijenti/$id'
     | '/api/cron/daily'
     | '/api/portal/$token'
+    | '/api/prospect/link'
   id:
     | '__root__'
     | '/'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/_authenticated/klijenti_/$id'
     | '/api/cron/daily'
     | '/api/portal/$token'
+    | '/api/prospect/link'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   PortalTokenRoute: typeof PortalTokenRoute
   ApiCronDailyRoute: typeof ApiCronDailyRoute
   ApiPortalTokenRoute: typeof ApiPortalTokenRoute
+  ApiProspectLinkRoute: typeof ApiProspectLinkRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -337,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPortalTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/prospect/link': {
+      id: '/api/prospect/link'
+      path: '/api/prospect/link'
+      fullPath: '/api/prospect/link'
+      preLoaderRoute: typeof ApiProspectLinkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -376,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   PortalTokenRoute: PortalTokenRoute,
   ApiCronDailyRoute: ApiCronDailyRoute,
   ApiPortalTokenRoute: ApiPortalTokenRoute,
+  ApiProspectLinkRoute: ApiProspectLinkRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

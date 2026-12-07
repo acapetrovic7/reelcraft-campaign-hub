@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileUp, MessageSquareText, Pencil, Plus, Trash2 } from "lucide-react";
+import { FileUp, Link2, Loader2, MessageSquareText, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { prospectFields } from "@/lib/fields";
 import { useRemove, useRows, type Row } from "@/lib/crm";
 import { DEFAULT_FIRST_MESSAGE, prospectsFromCsv } from "@/lib/content";
+import { findDuplicate, type ProspectDraft } from "@/lib/prospect-link";
+import { ADDED_OPTIONS, CONTACT_OPTIONS, SORT_OPTIONS, addedLabel, daysSince, filterProspects, type ProspectSort } from "@/lib/prospect-filters";
 
 export const Route = createFileRoute("/_authenticated/prospekti")({
   head: () => ({ meta: [{ title: "Prospekti — AdDesk CRM" }, { name: "description", content: "Firme za kontaktiranje: uvoz liste, poruke i praćenje." }] }),
@@ -34,14 +36,48 @@ function Prospects() {
   const [showTemplate, setShowTemplate] = useState(false);
   const [template, setTemplate] = useState(loadFirstTemplate);
   const [importing, setImporting] = useState(false);
+  const [added, setAdded] = useState("");
+  const [contact, setContact] = useState("");
+  const [sort, setSort] = useState<ProspectSort>("newest");
+  const [link, setLink] = useState("");
+  const [reading, setReading] = useState(false);
+  const now = new Date();
 
   const prospects = clients.filter((c) => c.stage === "prospect" && !c.archived);
   const contacted = clients.filter((c) => !c.archived && Number(c.followup_count) > 0 && c.stage !== "prospect");
   const replied = clients.filter((c) => !c.archived && ["call", "proposal", "active", "paused"].includes(c.stage) && Number(c.followup_count) > 0);
-  const list = prospects
-    .filter((c) => (!segment || c.segment === segment) && (!priority || String(c.priority ?? "") === priority))
-    .filter((c) => !q || [c.name, c.product, c.angle, c.notes].join(" ").toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9) || a.name.localeCompare(b.name));
+  const list = filterProspects(prospects, { q, segment, priority, added, contact, sort }, now);
+  const filtered = !!(q || segment || priority || added || contact);
+  const sel = "h-9 rounded-md border border-input bg-background px-3 text-sm";
+
+  const fromLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!link.trim()) return;
+    setReading(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch("/api/prospect/link", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` },
+        body: JSON.stringify({ url: link }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { draft?: ProspectDraft; read?: boolean; error?: string };
+      if (!res.ok || !body.draft) { toast.error(body.error ?? "Link nije mogao da se pročita."); return; }
+      const draft = body.draft;
+      const dup = findDuplicate(draft, clients);
+      if (dup) {
+        toast.info(`„${dup.name}“ već postoji u CRM-u${dup.stage === "prospect" ? " kao prospekt" : ""}.`, { action: { label: "Otvori", onClick: () => dlg.edit(dup) } });
+        return;
+      }
+      setLink("");
+      dlg.create({ ...draft, stage: "prospect", priority: 2, segment: "A" } as Partial<Row<"clients">>);
+      if (!body.read) toast.info("Stranica nije mogla da se pročita (Facebook često traži prijavu), pa sam ime uzeo iz linka. Proveri ga i dopuni.");
+    } catch {
+      toast.error("Nema veze sa serverom.");
+    } finally {
+      setReading(false);
+    }
+  };
 
   const importCsv = async (file: File) => {
     setImporting(true);
@@ -74,6 +110,12 @@ function Prospects() {
           <Button onClick={() => dlg.create({ stage: "prospect", business_type: "ecommerce", priority: 2 })}><Plus className="h-4 w-4" /> Prospekt</Button>
         </div>}
       />
+      <form onSubmit={fromLink} className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3">
+        <Link2 className="ml-1 h-4 w-4 shrink-0 text-muted-foreground" />
+        <Input aria-label="Link za novi prospekt" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Nalepi link Facebook stranice, Instagrama ili sajta i dobićeš popunjen prospekt" className="h-9 min-w-[16rem] flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" />
+        <Button type="submit" size="sm" disabled={reading || !link.trim()}>{reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}{reading ? "Čitam…" : "Napravi prospekt"}</Button>
+      </form>
+
       <div className="mb-5 grid grid-cols-3 gap-4">
         <Stat label="Za kontaktiranje" value={prospects.length} />
         <Stat label="Kontaktirano" value={contacted.length} hint="poslata bar jedna poruka" />
@@ -82,12 +124,17 @@ function Prospects() {
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Input aria-label="Pretraga prospekata" placeholder="Pretraži firmu, proizvod…" className="h-9 max-w-xs" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label="Segment" value={segment} onChange={(e) => setSegment(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+        <select aria-label="Segment" value={segment} onChange={(e) => setSegment(e.target.value)} className={sel}>
           <option value="">Svi segmenti</option><option value="A">A — brend / niša</option><option value="B">B — webshop</option>
         </select>
-        <select aria-label="Prioritet" value={priority} onChange={(e) => setPriority(e.target.value)} className="h-9 rounded-md border border-input bg-background px-3 text-sm">
+        <select aria-label="Prioritet" value={priority} onChange={(e) => setPriority(e.target.value)} className={sel}>
           <option value="">Svi prioriteti</option><option value="1">Prioritet 1</option><option value="2">Prioritet 2</option><option value="3">Prioritet 3</option>
         </select>
+        <select aria-label="Dodato" value={added} onChange={(e) => setAdded(e.target.value)} className={sel}>{ADDED_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        <select aria-label="Kontakt" value={contact} onChange={(e) => setContact(e.target.value)} className={sel}>{CONTACT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        <select aria-label="Sortiranje" value={sort} onChange={(e) => setSort(e.target.value as ProspectSort)} className={sel}>{SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>Sortiraj: {o.label}</option>)}</select>
+        {filtered && <Button size="sm" variant="ghost" onClick={() => { setQ(""); setSegment(""); setPriority(""); setAdded(""); setContact(""); }}>Poništi filtere</Button>}
+        <span className="text-xs text-muted-foreground">{list.length} od {prospects.length}</span>
         <Button size="sm" variant="ghost" onClick={() => setShowTemplate(!showTemplate)}><MessageSquareText className="h-4 w-4" /> Šablon prve poruke</Button>
       </div>
 
@@ -105,7 +152,7 @@ function Prospects() {
       {list.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
           {prospects.length === 0
-            ? <>Nema prospekata. Klikni <b>„Uvezi CSV“</b> i izaberi <code>prospekti-srbija-2026-12.csv</code> (Desktop/CRM/prospekti), ili dodaj firmu ručno.</>
+            ? <>Nema prospekata. Nalepi link firme gore, klikni <b>„Uvezi CSV“</b> i izaberi <code>prospekti-srbija-2026-12.csv</code> (Desktop/CRM/prospekti), ili dodaj firmu ručno.</>
             : "Nema prospekata za izabrane filtere."}
         </div>
       ) : (
@@ -116,7 +163,10 @@ function Prospects() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{c.name}</span>
                   {c.priority != null && <span className={`rounded-full px-2 py-0.5 text-xs ${c.priority === 1 ? "bg-primary/10 text-primary" : "bg-secondary"}`}>P{c.priority}</span>}
+                  {daysSince(c.created_at, now) < 3 && <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">Novo</span>}
+                  {c.ads_active != null && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs tabular-nums">{c.ads_active} {c.ads_active === 1 ? "oglas" : "oglasa"}</span>}
                   {c.segment && <span className="text-xs text-muted-foreground">{SEGMENT_LABEL[c.segment] ?? c.segment}</span>}
+                  <span className="text-xs text-muted-foreground">· {addedLabel(c.created_at, now)}{c.source ? ` · ${c.source}` : ""}</span>
                 </div>
                 {c.product && <p className="mt-1 text-xs">{c.product}</p>}
                 {c.angle && <p className="mt-1 text-xs text-muted-foreground">Ugao: {c.angle}</p>}
