@@ -418,7 +418,6 @@ export type Database = {
       clients: {
         Row: {
           ad_budget: number | null
-          ads_active: number | null
           angle: string | null
           archived: boolean
           billing_address: string | null
@@ -437,7 +436,6 @@ export type Database = {
           created_at: string
           delivery_scope: string | null
           email: string | null
-          facebook: string | null
           followup_count: number
           id: string
           instagram: string | null
@@ -477,7 +475,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           ad_budget?: number | null
-          ads_active?: number | null
           angle?: string | null
           archived?: boolean
           billing_address?: string | null
@@ -496,7 +493,6 @@ export type Database = {
           created_at?: string
           delivery_scope?: string | null
           email?: string | null
-          facebook?: string | null
           followup_count?: number
           id?: string
           instagram?: string | null
@@ -535,7 +531,6 @@ export type Database = {
         }
         Update: {
           ad_budget?: number | null
-          ads_active?: number | null
           angle?: string | null
           archived?: boolean
           billing_address?: string | null
@@ -554,7 +549,6 @@ export type Database = {
           created_at?: string
           delivery_scope?: string | null
           email?: string | null
-          facebook?: string | null
           followup_count?: number
           id?: string
           instagram?: string | null
