@@ -81,3 +81,12 @@ describe("filteri prospekata", () => {
     expect(filterProspects(rows, { ...f, contact: "none" }, now).map((r) => r.id)).toEqual(["Alfa"]);
   });
 });
+
+describe("Facebook page plugin", () => {
+  it("vadi ime i pratioce", async () => {
+    const { parsePagePlugin } = await import("@/lib/prospect-link");
+    const html = `<div><a href="https://www.facebook.com/zlatnapcela.rs" target="_blank"><span>Zlatna P&#x10d;ela</span></a><div>8,412 followers</div><a href="https://www.facebook.com/zlatnapcela.rs">Follow Page</a></div>`;
+    expect(parsePagePlugin(html)).toEqual({ name: "Zlatna Pčela", fans: "8,412 followers" });
+    expect(parsePagePlugin("<div>nista</div>")).toEqual({ name: null, fans: null });
+  });
+});
