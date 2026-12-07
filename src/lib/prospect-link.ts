@@ -105,6 +105,12 @@ export function cleanTitle(title: string) {
 }
 
 const BAD_TITLE = /^(facebook|instagram|log ?in|prijavi se|log into facebook|error|page not found|content not found|sadržaj nije dostupan)\b/i;
+/** Tekstovi Facebook/Instagram stranice za prijavu, na engleskom i srpskom (latinica i ćirilica). */
+const LOGIN_TEXT = /(log ?in|log into|sign ?up|sign in|create (new )?account|prijav|registr|napravi(te)? nalog|пријав|региструј|uloguj|ulogujte|continue|nastavi(te)? na|you must log in|morate se prijaviti|this content isn'?t available|sadržaj (trenutno )?nije dostupan|page isn'?t available|stranica nije dostupna)/i;
+/** Da li naslov/ime liči na stranicu za prijavu ili grešku, a ne na ime firme. */
+export const isLoginText = (s: string | null | undefined) => !!s && (BAD_TITLE.test(s.trim()) || LOGIN_TEXT.test(s));
+/** Da li je cela stranica zid za prijavu (Facebook ili Instagram traži nalog). */
+export const isLoginWall = (html: string) => /id=["']login_form["']|name=["']login["']|action=["'][^"']*\/login|\/accounts\/login|checkpoint\//i.test(html);
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const IGNORE_EMAIL = /(example\.|sentry|wixpress|@2x|\.png|\.jpg|\.webp|\.svg|domain\.com|email\.com)/i;
 
@@ -139,12 +145,16 @@ export function parseProspectPage(link: ParsedLink, html: string | null): Prospe
   const contacts = html && link.kind === "website" ? findContacts(html) : { instagram: null, facebook: null, email: null, phone: null };
   const rawTitle = meta["og:title"] ?? meta["twitter:title"] ?? meta["og:site_name"] ?? meta["title"] ?? "";
   const title = cleanTitle(rawTitle);
-  const usableTitle = title && !BAD_TITLE.test(title) ? title : "";
-  const description = meta["og:description"] ?? meta["description"] ?? meta["twitter:description"] ?? "";
+  const wall = !!html && link.kind !== "website" && isLoginWall(html) && !meta["og:title"];
+  const usableTitle = title && !wall && !isLoginText(title) ? title : "";
+  const rawDescription = meta["og:description"] ?? meta["description"] ?? meta["twitter:description"] ?? "";
+  const description = wall || isLoginText(rawDescription.slice(0, 120)) ? "" : rawDescription;
 
   let name = usableTitle;
-  if (link.kind === "website") name = meta["og:site_name"] && !BAD_TITLE.test(meta["og:site_name"]) ? meta["og:site_name"] : usableTitle.split(/\s+[|–-]\s+/)[0] ?? "";
+  if (link.kind === "website") name = meta["og:site_name"] && !isLoginText(meta["og:site_name"]) ? meta["og:site_name"] : usableTitle.split(/\s+[|–-]\s+/)[0] ?? "";
   if (!name && link.handle) name = nameFromHandle(link.handle);
+  if (!name && link.pageId) name = `Facebook stranica ${link.pageId}`;
+  if (!name) name = "Novi prospekt";
   if (!name && link.kind === "website") name = nameFromHandle(new URL(link.url).hostname.replace(/^www\./, "").split(".")[0] ?? "");
 
   let product: string | null = null;
@@ -161,7 +171,7 @@ export function parseProspectPage(link: ParsedLink, html: string | null): Prospe
   } else if (description && !BAD_TITLE.test(description)) {
     product = clip(description, 160);
   }
-  if (!html && link.kind !== "website") notes.push("Stranica nije mogla da se pročita automatski: proveri ime i dopuni podatke.");
+  if ((!html || wall || !usableTitle) && link.kind !== "website") notes.push("Stranica nije mogla da se pročita automatski: proveri ime i dopuni podatke.");
 
   return {
     name: name.trim(),
@@ -199,11 +209,11 @@ export function parsePagePlugin(html: string) {
   let name: string | null = null;
   for (const m of html.matchAll(/<a\b[^>]*href="https?:\/\/(?:www\.)?facebook\.com\/[^"]+"[^>]*>([\s\S]{1,300}?)<\/a>/gi)) {
     const t = text(m[1] ?? "");
-    if (t.length >= 2 && t.length <= 80 && !PLUGIN_NOISE.test(t) && !/\d+\s*(followers|likes|pratilaca)/i.test(t)) { name = t; break; }
+    if (t.length >= 2 && t.length <= 80 && !PLUGIN_NOISE.test(t) && !isLoginText(t) && !/\d+\s*(followers|likes|pratilaca)/i.test(t)) { name = t; break; }
   }
   if (!name) {
     const t = /\btitle="([^"]{2,80})"/i.exec(html)?.[1];
-    if (t && !PLUGIN_NOISE.test(decodeHtml(t))) name = decodeHtml(t);
+    if (t && !PLUGIN_NOISE.test(decodeHtml(t)) && !isLoginText(decodeHtml(t))) name = decodeHtml(t);
   }
   const plain = text(html);
   const fans = /(\d[\d.,\s]*[KkMm]?)\s*(followers|likes|pratilaca|pratioca|sviđanja)/i.exec(plain);
