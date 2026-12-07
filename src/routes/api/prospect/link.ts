@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { nameFromHandle, pagePluginUrl, parseLink, parsePagePlugin, parseProspectPage } from "@/lib/prospect-link";
+import { isLoginText, isLoginWall, nameFromHandle, pagePluginUrl, parseLink, parsePagePlugin, parseProspectPage } from "@/lib/prospect-link";
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 const MAX_BYTES = 1_500_000;
@@ -19,7 +19,7 @@ async function fetchPage(url: string): Promise<string | null> {
     const res = await fetch(current, {
       redirect: "manual",
       signal: AbortSignal.timeout(8000),
-      headers: { "user-agent": "Mozilla/5.0 (compatible; AdDesk/1.0; +prospekti)", accept: "text/html,application/xhtml+xml", "accept-language": "sr,en;q=0.8" },
+      headers: { "user-agent": "Mozilla/5.0 (compatible; AdDesk/1.0; +prospekti)", accept: "text/html,application/xhtml+xml", "accept-language": "en-US,en;q=0.8" },
     });
     if (res.status >= 300 && res.status < 400) {
       const next = res.headers.get("location");
@@ -72,14 +72,14 @@ export const Route = createFileRoute("/api/prospect/link")({
           html = null; // FB/IG često traže prijavu ili ne odgovore na vreme: ime uzimamo iz linka
         }
         const draft = parseProspectPage(link, html);
-        let read = !!html && (!link.handle || draft.name !== nameFromHandle(link.handle) || !!draft.product);
+        let read = !!html && !(link.kind !== "website" && isLoginWall(html)) && (!link.handle || draft.name !== nameFromHandle(link.handle) || !!draft.product);
 
         // Facebook je tražio prijavu: probamo javni „page plugin“ (ime i broj pratilaca).
         if (link.kind === "facebook" && !read) {
           try {
             const plugin = await fetchPage(pagePluginUrl(link.url));
             const info = plugin ? parsePagePlugin(plugin) : null;
-            if (info?.name) { draft.name = info.name; read = true; }
+            if (info?.name && !isLoginText(info.name)) { draft.name = info.name; read = true; }
             if (info?.fans) { draft.notes = `Facebook: ${info.fans}`; read = true; }
           } catch {
             // ostaje ime iz linka

@@ -90,3 +90,21 @@ describe("Facebook page plugin", () => {
     expect(parsePagePlugin("<div>nista</div>")).toEqual({ name: null, fans: null });
   });
 });
+
+describe("Facebook stranica za prijavu", () => {
+  it("ne uzima tekst prijave kao ime firme", async () => {
+    const { parseProspectPage, parseLink, parsePagePlugin } = await import("@/lib/prospect-link");
+    const sr = `<title>Facebook – prijavite se ili se registrujte</title><meta name="description" content="Prijavite se na Facebook da biste delili sadržaj..."><form id="login_form" action="/login/device-based/regular/login/">`;
+    const d = parseProspectPage(parseLink("https://www.facebook.com/BrziFit")!, sr);
+    expect(d.name).toBe("Brzi Fit");
+    expect(d.product).toBeNull();
+    for (const t of ["Prijavite se na Facebook", "Log into Facebook", "Facebook – log in or sign up", "Пријавите се на Facebook", "Morate se prijaviti da biste nastavili"]) {
+      expect(parseProspectPage(parseLink("facebook.com/zlatnapcela.rs")!, `<title>${t}</title>`).name).toBe("Zlatnapcela RS");
+    }
+    expect(parsePagePlugin(`<a href="https://www.facebook.com/login/">Prijavite se</a>`).name).toBeNull();
+  });
+  it("profil bez imena u linku dobija privremeno ime", async () => {
+    const { parseProspectPage, parseLink } = await import("@/lib/prospect-link");
+    expect(parseProspectPage(parseLink("facebook.com/profile.php?id=100083456789012")!, null).name).toBe("Facebook stranica 100083456789012");
+  });
+});
