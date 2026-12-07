@@ -181,12 +181,16 @@ export const settingsFields: Field[] = [
 
 export const prospectFields: Field[] = [
   { name: "name", label: "Firma", required: true },
-  { name: "website", label: "Sajt", half: true },
+  { name: "facebook", label: "Facebook stranica (link)", half: true },
   { name: "instagram", label: "Instagram (@nalog)", half: true },
+  { name: "website", label: "Sajt", half: true },
   { name: "email", label: "Email", half: true },
+  { name: "phone", label: "Telefon", half: true },
   { name: "contact_name", label: "Kontakt osoba", half: true },
   { name: "segment", label: "Segment", type: "select", options: [{ value: "A", label: "A — brend / niša" }, { value: "B", label: "B — webshop (više proizvoda)" }], half: true },
   { name: "priority", label: "Prioritet (1 = najbolji)", type: "number", nullable: true, half: true },
+  { name: "ads_active", label: "Aktivnih oglasa (Ad Library)", type: "number", nullable: true, half: true },
+  { name: "source", label: "Izvor", half: true },
   { name: "product", label: "Šta reklamiraju" },
   { name: "angle", label: "Ugao za prvu poruku", type: "textarea" },
   { name: "notes", label: "Beleške", type: "textarea" },

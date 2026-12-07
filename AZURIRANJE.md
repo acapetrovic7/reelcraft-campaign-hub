@@ -80,3 +80,13 @@
 - Automatski uvoz rezultata iz Meta Ads API-ja (traži Meta token i app). Do tada se test metrike unose ručno.
 - Javni link za klijenta: odobravanje kreativa i izveštaj bez logovanja.
 - Rad u timu (workspace + uloge). Za sada svaki korisnik vidi samo svoje podatke.
+
+## Prospekti iz linka i filteri
+
+**Prospekti → polje „Nalepi link…“**: nalepiš link Facebook stranice, Instagram naloga, sajta ili Ad Library stranice i klikneš **Napravi prospekt**. CRM pročita stranicu i otvori formu sa popunjenim imenom, linkovima, opisom („Šta reklamiraju“), brojem pratilaca u beleškama, a sa sajta i Instagram, Facebook, email i telefon iz futera. Proveriš, dopuniš i sačuvaš. Ako firma već postoji (isto ime, IG nalog, FB link ili domen), CRM to javi i ponudi da je otvoriš.
+
+Facebook i Instagram često traže prijavu pa ne daju podatke. Tada se ime uzme iz linka (npr. `facebook.com/BrziFit` → „Brzi Fit“), a ostalo dopuniš ručno.
+
+**Filteri**: pretraga (i po linkovima i izvoru), segment, prioritet, kada je dodat (danas / 7 / 30 dana), kontakt (ima Instagram / email / Facebook / bez kontakta) i sortiranje (najnovije, prioritet, najviše aktivnih oglasa, ime). Novi prospekti (do 3 dana) imaju oznaku „Novo“.
+
+Nova polja na prospektu: **Facebook stranica**, **Telefon**, **Aktivnih oglasa (Ad Library)** i **Izvor**. Broj aktivnih oglasa upisuješ ručno iz Ad Library; po njemu možeš da sortiraš ko najviše ulaže u oglase. Migracija: `drizzle/migrations/0010_prospect_links.sql` (samo dodaje kolone `facebook` i `ads_active`).
