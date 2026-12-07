@@ -187,3 +187,25 @@ export function findDuplicate<T extends { id: string; name: string; instagram: s
     (!!draft.website && !!r.website && domain(r.website) === domain(draft.website)),
   );
 }
+
+/** Adresa javnog Facebook „page plugin“ prikaza: radi bez prijave i sadrži ime stranice i broj pratilaca. */
+export const pagePluginUrl = (pageUrl: string) => `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(pageUrl)}&tabs=&width=340&height=130&small_header=true&hide_cover=true&show_facepile=false`;
+
+const PLUGIN_NOISE = /^(facebook|follow page|like page|share|learn more|send message|pratite stranicu|sviđa mi se|podeli|deli|log in|prijavi se)$/i;
+
+/** Iz HTML-a page plugina vadi ime stranice i broj pratilaca (najbolje što može, Facebook menja izgled). */
+export function parsePagePlugin(html: string) {
+  const text = (s: string) => decodeHtml(s.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  let name: string | null = null;
+  for (const m of html.matchAll(/<a\b[^>]*href="https?:\/\/(?:www\.)?facebook\.com\/[^"]+"[^>]*>([\s\S]{1,300}?)<\/a>/gi)) {
+    const t = text(m[1] ?? "");
+    if (t.length >= 2 && t.length <= 80 && !PLUGIN_NOISE.test(t) && !/\d+\s*(followers|likes|pratilaca)/i.test(t)) { name = t; break; }
+  }
+  if (!name) {
+    const t = /\btitle="([^"]{2,80})"/i.exec(html)?.[1];
+    if (t && !PLUGIN_NOISE.test(decodeHtml(t))) name = decodeHtml(t);
+  }
+  const plain = text(html);
+  const fans = /(\d[\d.,\s]*[KkMm]?)\s*(followers|likes|pratilaca|pratioca|sviđanja)/i.exec(plain);
+  return { name, fans: fans ? `${fans[1]!.trim()} ${fans[2]}` : null };
+}

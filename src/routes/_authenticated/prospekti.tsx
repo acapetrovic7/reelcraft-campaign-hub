@@ -69,9 +69,21 @@ function Prospects() {
         toast.info(`„${dup.name}“ već postoji u CRM-u${dup.stage === "prospect" ? " kao prospekt" : ""}.`, { action: { label: "Otvori", onClick: () => dlg.edit(dup) } });
         return;
       }
+      // Prospekt se pravi odmah; dopuna je opciona (dugme „Dopuni“ ili olovka u listi).
+      const values = { ...draft, stage: "prospect", priority: 2, segment: "A", business_type: "ecommerce" };
+      let { data: row, error } = await supabase.from("clients").insert(values).select().single();
+      if (error && /facebook|ads_active|schema cache/i.test(error.message)) {
+        // Baza još nema novu kolonu (migracija 0010 nije primenjena): FB link čuvamo u beleškama.
+        const { facebook, ...rest } = values;
+        const notes = [rest.notes, facebook ? `Facebook: ${facebook}` : null].filter(Boolean).join("\n") || null;
+        ({ data: row, error } = await supabase.from("clients").insert({ ...rest, notes }).select().single());
+      }
+      if (error || !row) { toast.error(error?.message ?? "Prospekt nije sačuvan."); return; }
       setLink("");
-      dlg.create({ ...draft, stage: "prospect", priority: 2, segment: "A" } as Partial<Row<"clients">>);
-      if (!body.read) toast.info("Stranica nije mogla da se pročita (Facebook često traži prijavu), pa sam ime uzeo iz linka. Proveri ga i dopuni.");
+      qc.invalidateQueries({ queryKey: ["clients"] });
+      const saved = row as Row<"clients">;
+      const filledCount = [draft.product, draft.instagram, draft.facebook, draft.website, draft.email, draft.phone].filter(Boolean).length;
+      toast.success(`Prospekt „${saved.name}“ je napravljen${body.read && filledCount > 1 ? "" : ". Facebook nije dao više podataka, pa sam ime uzeo iz linka"}.`, { action: { label: "Dopuni", onClick: () => dlg.edit(saved) }, duration: 8000 });
     } catch {
       toast.error("Nema veze sa serverom.");
     } finally {
@@ -112,8 +124,8 @@ function Prospects() {
       />
       <form onSubmit={fromLink} className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3">
         <Link2 className="ml-1 h-4 w-4 shrink-0 text-muted-foreground" />
-        <Input aria-label="Link za novi prospekt" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Nalepi link Facebook stranice, Instagrama ili sajta i dobićeš popunjen prospekt" className="h-9 min-w-[16rem] flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" />
-        <Button type="submit" size="sm" disabled={reading || !link.trim()}>{reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}{reading ? "Čitam…" : "Napravi prospekt"}</Button>
+        <Input aria-label="Link za novi prospekt" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Nalepi link Facebook stranice, Instagrama ili sajta: prospekt se pravi odmah" className="h-9 min-w-[16rem] flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" />
+        <Button type="submit" size="sm" disabled={reading || !link.trim()}>{reading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}{reading ? "Pravim…" : "Napravi prospekt"}</Button>
       </form>
 
       <div className="mb-5 grid grid-cols-3 gap-4">

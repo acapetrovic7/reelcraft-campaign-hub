@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { parseLink, parseProspectPage } from "@/lib/prospect-link";
+import { nameFromHandle, pagePluginUrl, parseLink, parsePagePlugin, parseProspectPage } from "@/lib/prospect-link";
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 const MAX_BYTES = 1_500_000;
@@ -72,7 +72,21 @@ export const Route = createFileRoute("/api/prospect/link")({
           html = null; // FB/IG često traže prijavu ili ne odgovore na vreme: ime uzimamo iz linka
         }
         const draft = parseProspectPage(link, html);
-        return Response.json({ draft, read: !!html, kind: link.kind });
+        let read = !!html && (!link.handle || draft.name !== nameFromHandle(link.handle) || !!draft.product);
+
+        // Facebook je tražio prijavu: probamo javni „page plugin“ (ime i broj pratilaca).
+        if (link.kind === "facebook" && !read) {
+          try {
+            const plugin = await fetchPage(pagePluginUrl(link.url));
+            const info = plugin ? parsePagePlugin(plugin) : null;
+            if (info?.name) { draft.name = info.name; read = true; }
+            if (info?.fans) { draft.notes = `Facebook: ${info.fans}`; read = true; }
+          } catch {
+            // ostaje ime iz linka
+          }
+        }
+        if (read && draft.notes?.startsWith("Stranica nije mogla")) draft.notes = draft.notes.split("\n").filter((l) => !l.startsWith("Stranica nije mogla")).join("\n") || null;
+        return Response.json({ draft, read, kind: link.kind });
       },
     },
   },
