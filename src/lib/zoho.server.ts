@@ -29,7 +29,7 @@ async function zfetch(url: string, init: RequestInit & { timeoutMs?: number }) {
   }
   const err = last as { name?: string; message?: string; cause?: { code?: string; message?: string } };
   const why = err?.name === "TimeoutError" ? "nema odgovora (timeout)" : [err?.cause?.code, err?.cause?.message ?? err?.message].filter(Boolean).join(" ");
-  throw new ZohoError(`Server ne može da se poveže sa ${host}: ${why || "mrežna greška"}`);
+  throw new ZohoNetworkError(`Server ne može da se poveže sa ${host}: ${why || "mrežna greška"}`);
 }
 
 function appKeys() {
@@ -53,6 +53,7 @@ async function tokenRequest(dc: string, params: Record<string, string>) {
 export async function exchangeCode(code: string) {
   const { id, secret } = appKeys();
   const errors: string[] = [];
+  let reachable = false;
   for (const dc of DCS) {
     let r: Awaited<ReturnType<typeof tokenRequest>>;
     try {
@@ -61,6 +62,7 @@ export async function exchangeCode(code: string) {
       errors.push(e instanceof Error ? e.message : String(e));
       continue; // ovaj centar nije dostupan, probaj sledeći
     }
+    reachable = true;
     if (r.refresh_token && r.access_token) {
       const fromApi = /zohoapis\.([a-z.]+)$/.exec(r.api_domain ?? "")?.[1];
       return { refreshToken: r.refresh_token, accessToken: r.access_token, dc: fromApi ?? dc };
@@ -70,13 +72,13 @@ export async function exchangeCode(code: string) {
     }
     errors.push(`${dc}: ${r.error ?? "nepoznata greška"}`);
   }
+  if (!reachable) throw new ZohoNetworkError(`Zoho server se ne može dostići. Proveri internet i pokušaj ponovo za minut. (${errors[0] ?? "mrežna greška"})`);
   throw new ZohoError(`Zoho nije prihvatio kod (${errors.join("; ")}). Proveri ZOHO_CLIENT_ID i ZOHO_CLIENT_SECRET.`);
 }
 
 export async function accessToken(refreshToken: string, dc: string) {
   const { id, secret } = appKeys();
   const r = await tokenRequest(dc, { grant_type: "refresh_token", client_id: id, client_secret: secret, refresh_token: refreshToken });
-  if (r.error === NETWORK) throw new ZohoNetworkError("Zoho server se ne može dostići. Proveri internet i pokušaj ponovo za minut.");
   if (!r.access_token) throw new ZohoError(`Zoho veza ne radi (${r.error ?? "nema tokena"}). Poveži Zoho ponovo.`);
   return r.access_token;
 }
