@@ -40,11 +40,19 @@ export const Route = createFileRoute("/api/zoho/$action")({
             const code = typeof body?.code === "string" ? body.code.trim() : "";
             if (!/^[\w.-]{10,400}$/.test(code)) return fail(400, "Nalepi kod iz Zoho API Console (Self Client → Generate Code).");
             const t = await exchangeCode(code);
-            const account = await mailAccount(t.dc, t.accessToken);
-            const { error } = await a.db.from("zoho_connections").upsert({ user_id: a.userId, refresh_token: t.refreshToken, dc: t.dc, account_id: account.accountId, email: account.email, aliases: account.aliases, last_error: null }, { onConflict: "user_id" });
+            // Veza se čuva odmah: ako čitanje mejlova posle ne uspe, ne treba novi kod, dovoljno je „Osveži sada“.
+            const { error } = await a.db.from("zoho_connections").upsert({ user_id: a.userId, refresh_token: t.refreshToken, dc: t.dc, account_id: null, last_error: null }, { onConflict: "user_id" });
             if (error) return fail(500, `Veza nije sačuvana: ${error.message}. Da li je migracija 0012 primenjena?`);
-            const result = await syncUser(a.db, a.userId);
-            return Response.json({ ok: true, email: account.email, result });
+            try {
+              const account = await mailAccount(t.dc, t.accessToken);
+              await a.db.from("zoho_connections").update({ account_id: account.accountId, email: account.email, aliases: account.aliases }).eq("user_id", a.userId);
+              const result = await syncUser(a.db, a.userId);
+              return Response.json({ ok: true, email: account.email, result });
+            } catch (e) {
+              const msg = e instanceof Error ? e.message : String(e);
+              await a.db.from("zoho_connections").update({ last_error: msg }).eq("user_id", a.userId);
+              return fail(400, `Zoho je povezan, ali čitanje mejlova nije uspelo: ${msg}`);
+            }
           }
           if (params.action === "sync") return Response.json({ ok: true, result: await syncUser(a.db, a.userId) });
           if (params.action === "disconnect") {

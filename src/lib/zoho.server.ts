@@ -14,6 +14,22 @@ const PIPELINE_STAGES = new Set(["prospect", "lead", "contacted", "call", "propo
 
 export class ZohoError extends Error {}
 
+/** fetch koji pri mrežnoj grešci kaže KOJU adresu nije mogao da dohvati i zašto (DNS, timeout…), uz jedan ponovni pokušaj. */
+async function zfetch(url: string, init: RequestInit & { timeoutMs?: number }) {
+  const host = new URL(url).host;
+  let last: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await fetch(url, { ...init, signal: AbortSignal.timeout(init.timeoutMs ?? 20_000) });
+    } catch (e) {
+      last = e;
+    }
+  }
+  const err = last as { name?: string; message?: string; cause?: { code?: string; message?: string } };
+  const why = err?.name === "TimeoutError" ? "nema odgovora (timeout)" : [err?.cause?.code, err?.cause?.message ?? err?.message].filter(Boolean).join(" ");
+  throw new ZohoError(`Server ne može da se poveže sa ${host}: ${why || "mrežna greška"}`);
+}
+
 function appKeys() {
   const id = process.env["ZOHO_CLIENT_ID"];
   const secret = process.env["ZOHO_CLIENT_SECRET"];
@@ -22,11 +38,11 @@ function appKeys() {
 }
 
 async function tokenRequest(dc: string, params: Record<string, string>) {
-  const res = await fetch(`https://accounts.zoho.${dc}/oauth/v2/token`, {
+  const res = await zfetch(`https://accounts.zoho.${dc}/oauth/v2/token`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams(params).toString(),
-    signal: AbortSignal.timeout(15_000),
+    timeoutMs: 15_000,
   });
   return (await res.json().catch(() => ({}))) as { access_token?: string; refresh_token?: string; api_domain?: string; error?: string };
 }
@@ -34,18 +50,25 @@ async function tokenRequest(dc: string, params: Record<string, string>) {
 /** Jednokratni kod iz Zoho Self Client-a menja za trajni refresh token. Probamo sve centre podataka. */
 export async function exchangeCode(code: string) {
   const { id, secret } = appKeys();
-  let lastError = "";
+  const errors: string[] = [];
   for (const dc of DCS) {
-    const r = await tokenRequest(dc, { grant_type: "authorization_code", client_id: id, client_secret: secret, code: code.trim() });
+    let r: Awaited<ReturnType<typeof tokenRequest>>;
+    try {
+      r = await tokenRequest(dc, { grant_type: "authorization_code", client_id: id, client_secret: secret, code: code.trim() });
+    } catch (e) {
+      errors.push(e instanceof Error ? e.message : String(e));
+      continue; // ovaj centar nije dostupan, probaj sledeći
+    }
     if (r.refresh_token && r.access_token) {
       const fromApi = /zohoapis\.([a-z.]+)$/.exec(r.api_domain ?? "")?.[1];
       return { refreshToken: r.refresh_token, accessToken: r.access_token, dc: fromApi ?? dc };
     }
-    lastError = r.error ?? "nepoznata greška";
+    if (r.error === "invalid_code") {
+      throw new ZohoError("Kod nije prihvaćen: ističe posle 10 minuta i važi samo jednom. Napravi novi kod u Zoho API Console i odmah ga nalepi.");
+    }
+    errors.push(`${dc}: ${r.error ?? "nepoznata greška"}`);
   }
-  throw new ZohoError(lastError === "invalid_code"
-    ? "Kod nije prihvaćen: ističe za par minuta i važi samo jednom. Napravi novi kod u Zoho API Console i odmah ga nalepi."
-    : `Zoho nije prihvatio kod (${lastError}). Proveri ZOHO_CLIENT_ID i ZOHO_CLIENT_SECRET.`);
+  throw new ZohoError(`Zoho nije prihvatio kod (${errors.join("; ")}). Proveri ZOHO_CLIENT_ID i ZOHO_CLIENT_SECRET.`);
 }
 
 export async function accessToken(refreshToken: string, dc: string) {
@@ -56,7 +79,7 @@ export async function accessToken(refreshToken: string, dc: string) {
 }
 
 async function api<T>(dc: string, token: string, path: string): Promise<T> {
-  const res = await fetch(`https://mail.zoho.${dc}/api${path}`, { headers: { authorization: `Zoho-oauthtoken ${token}`, accept: "application/json" }, signal: AbortSignal.timeout(20_000) });
+  const res = await zfetch(`https://mail.zoho.${dc}/api${path}`, { headers: { authorization: `Zoho-oauthtoken ${token}`, accept: "application/json" } });
   const body = (await res.json().catch(() => null)) as { data?: T; status?: { code?: number; description?: string } } | null;
   if (!res.ok || !body) throw new ZohoError(`Zoho Mail API ${path.split("?")[0]}: ${res.status} ${body?.status?.description ?? ""}`.trim());
   return body.data as T;
