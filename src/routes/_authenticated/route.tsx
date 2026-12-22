@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, Users, Clapperboard, Megaphone, Receipt, CheckSquare, LogOut, Aperture, CalendarDays, UserRoundPlus, Menu, Target, Search, Bell, ChevronsUpDown, X } from "lucide-react";
+import { LayoutDashboard, Users, Clapperboard, Megaphone, Receipt, CheckSquare, LogOut, Aperture, CalendarDays, UserRoundPlus, Mail, Menu, Target, Search, Bell, ChevronsUpDown, X } from "lucide-react";
 import { isExistingClient } from "@/lib/agency";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ const NAV = [
   { to: "/kalendar", label: "Kalendar", icon: CalendarDays },
   { to: "/prospekti", label: "Prospekti", icon: Target },
   { to: "/leadovi", label: "Leadovi", icon: UserRoundPlus },
+  { to: "/pipeline", label: "Mejl pipeline", icon: Mail },
   { to: "/klijenti", label: "Klijenti", icon: Users },
   { to: "/kreative", label: "Kreative", icon: Clapperboard },
   { to: "/kampanje", label: "Kampanje", icon: Megaphone },
@@ -49,6 +50,7 @@ function Shell() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const mailPipeline = useRows("email_pipeline").data ?? [];
   const live = clients.filter((c) => !c.archived);
   const activeClients = live.filter((c) => isExistingClient(c.stage));
   const counts: Record<string, number> = {
@@ -56,6 +58,7 @@ function Shell() {
     "/prospekti": live.filter((c) => c.stage === "prospect").length,
     "/leadovi": live.filter((c) => !isExistingClient(c.stage) && c.stage !== "prospect" && c.stage !== "lost").length,
     "/zadaci": tasks.filter((t) => !t.done).length,
+    "/pipeline": mailPipeline.filter((e) => !e.dismissed && (e.status === "hot" || e.status === "form")).length,
   };
   const today = belgradeToday();
   const queues = [

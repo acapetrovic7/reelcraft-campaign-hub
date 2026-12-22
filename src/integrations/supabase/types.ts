@@ -859,6 +859,90 @@ export type Database = {
           },
         ]
       }
+      email_pipeline: {
+        Row: {
+          client_id: string | null
+          company: string | null
+          created_at: string
+          dismissed: boolean
+          display_name: string | null
+          drafts_pending: number
+          email: string
+          first_sent_at: string | null
+          id: string
+          in_count: number
+          last_in_at: string | null
+          last_in_summary: string | null
+          last_sent_at: string | null
+          last_subject: string | null
+          phone: string | null
+          score: number
+          sent_count: number
+          sentiment: string | null
+          source: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id?: string | null
+          company?: string | null
+          created_at?: string
+          dismissed?: boolean
+          display_name?: string | null
+          drafts_pending?: number
+          email: string
+          first_sent_at?: string | null
+          id?: string
+          in_count?: number
+          last_in_at?: string | null
+          last_in_summary?: string | null
+          last_sent_at?: string | null
+          last_subject?: string | null
+          phone?: string | null
+          score?: number
+          sent_count?: number
+          sentiment?: string | null
+          source?: string
+          status: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          client_id?: string | null
+          company?: string | null
+          created_at?: string
+          dismissed?: boolean
+          display_name?: string | null
+          drafts_pending?: number
+          email?: string
+          first_sent_at?: string | null
+          id?: string
+          in_count?: number
+          last_in_at?: string | null
+          last_in_summary?: string | null
+          last_sent_at?: string | null
+          last_subject?: string | null
+          phone?: string | null
+          score?: number
+          sent_count?: number
+          sentiment?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_pipeline_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           client_id: string | null

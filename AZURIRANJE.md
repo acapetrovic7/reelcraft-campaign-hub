@@ -90,3 +90,33 @@ Facebook i Instagram često traže prijavu pa ne daju podatke. Tada se ime uzme 
 **Filteri**: pretraga (i po linkovima i izvoru), segment, prioritet, kada je dodat (danas / 7 / 30 dana), kontakt (ima Instagram / email / Facebook / bez kontakta) i sortiranje (najnovije, prioritet, najviše aktivnih oglasa, ime). Novi prospekti (do 3 dana) imaju oznaku „Novo“.
 
 Nova polja na prospektu: **Facebook stranica**, **Telefon**, **Aktivnih oglasa (Ad Library)** i **Izvor**. Broj aktivnih oglasa upisuješ ručno iz Ad Library; po njemu možeš da sortiraš ko najviše ulaže u oglase. Migracija: `drizzle/migrations/0010_prospect_links.sql` (samo dodaje kolone `facebook` i `ads_active`).
+
+## Mejl pipeline (Zoho Mail)
+
+Novi ekran **Mejl pipeline**. CRM svako jutro, u okviru dnevnog crona, čita tvoj Zoho Mail za poslednjih 120 dana. Za svaku firmu kojoj si pisao određuje status i skor od 0 do 100:
+- odgovorio, na tebi je red
+- upit sa sajta
+- zainteresovan, čeka se njihov odgovor
+- vreme za follow-up
+- čeka se odgovor
+- ne odgovara
+- odbio
+- mejl se vratio
+
+Pokazuje i follow-up mejlove koji stoje u Nacrtima, a nisu poslati. Odgovor se prepoznaje i kad stigne sa druge adrese (preko naslova ili domena).
+
+Za firme koje su već u CRM-u (prospekt ili lead):
+- upisuje broj javljanja, datum poslednjeg kontakta i kanal „email“
+- prospekt prebacuje u fazu „Kontaktiran“
+- postavlja datum sledećeg follow-up-a
+- svaki nov odgovor beleži kao aktivnost i pravi zadatak „Odgovori na mejl: …“
+
+Firme koje nisu u CRM-u dodaješ dugmetom **Dodaj u CRM** ili **Dodaj sve**. U fazu „Izgubljen“ ništa ne prebacuje sam, to radiš ti.
+
+Podešavanje (jednom):
+1. api-console.zoho.eu → Add Client → Self Client → Create.
+2. Client ID i Client Secret dodaj u Lovable → Settings → Secrets kao `ZOHO_CLIENT_ID` i `ZOHO_CLIENT_SECRET`.
+3. Primeni migraciju `drizzle/migrations/0012_zoho_mail_pipeline.sql`.
+4. Generate Code sa scope-om `ZohoMail.accounts.READ,ZohoMail.folders.READ,ZohoMail.messages.READ` (10 minuta), pa kod nalepi na stranici Mejl pipeline → Poveži.
+
+CRM samo čita mejlove: ništa ne šalje i ništa ne briše u Zoho-u.
