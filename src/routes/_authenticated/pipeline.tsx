@@ -177,7 +177,7 @@ function ZohoCard({ status, loading, onChange }: { status: Status | undefined; l
   if (status.connected) return (
     <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border bg-card px-4 py-3 text-sm">
       <Mail className="h-4 w-4 text-primary" />
-      <span>Povezano sa <b>{status.email}</b> · poslednje čitanje: {status.last_sync_at ? new Date(status.last_sync_at).toLocaleString("sr-RS", { dateStyle: "medium", timeStyle: "short" }) : "još nije"} · CRM ga čita svako jutro</span>
+      <span>Povezano sa <b>{status.email ?? "Zoho Mail"}</b> · poslednje čitanje: {status.last_sync_at ? new Date(status.last_sync_at).toLocaleString("sr-RS", { dateStyle: "medium", timeStyle: "short" }) : "još nije"} · CRM ga čita svako jutro</span>
       {status.last_error && <span className="inline-flex items-center gap-1 text-destructive"><AlertTriangle className="h-4 w-4" />{status.last_error}</span>}
       <Button size="sm" variant="ghost" className="ml-auto" onClick={async () => { if (!confirm("Prekinuti vezu sa Zoho Mail-om? Lista ostaje, ali se više ne osvežava.")) return; await call("/api/zoho/disconnect", { method: "POST" }); onChange(); }}><Unplug className="h-4 w-4" />Prekini vezu</Button>
     </div>
