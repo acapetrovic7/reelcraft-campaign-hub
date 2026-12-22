@@ -18,6 +18,7 @@ import { Route as AuthenticatedKampanjeRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedKlijentiRouteImport } from './routes/_authenticated/klijenti'
 import { Route as AuthenticatedKreativeRouteImport } from './routes/_authenticated/kreative'
 import { Route as AuthenticatedLeadoviRouteImport } from './routes/_authenticated/leadovi'
+import { Route as AuthenticatedPipelineRouteImport } from './routes/_authenticated/pipeline'
 import { Route as AuthenticatedPregledRouteImport } from './routes/_authenticated/pregled'
 import { Route as AuthenticatedProspektiRouteImport } from './routes/_authenticated/prospekti'
 import { Route as AuthenticatedZadaciRouteImport } from './routes/_authenticated/zadaci'
@@ -26,6 +27,7 @@ import { Route as AuthenticatedKlijentiIdRouteImport } from './routes/_authentic
 import { Route as ApiCronDailyRouteImport } from './routes/api/cron/daily'
 import { Route as ApiPortalTokenRouteImport } from './routes/api/portal/$token'
 import { Route as ApiProspectLinkRouteImport } from './routes/api/prospect/link'
+import { Route as ApiZohoActionRouteImport } from './routes/api/zoho/$action'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,6 +73,11 @@ const AuthenticatedLeadoviRoute = AuthenticatedLeadoviRouteImport.update({
   path: '/leadovi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPipelineRoute = AuthenticatedPipelineRouteImport.update({
+  id: '/pipeline',
+  path: '/pipeline',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPregledRoute = AuthenticatedPregledRouteImport.update({
   id: '/pregled',
   path: '/pregled',
@@ -111,6 +118,11 @@ const ApiProspectLinkRoute = ApiProspectLinkRouteImport.update({
   path: '/api/prospect/link',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiZohoActionRoute = ApiZohoActionRouteImport.update({
+  id: '/api/zoho/$action',
+  path: '/api/zoho/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -121,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/klijenti': typeof AuthenticatedKlijentiRoute
   '/kreative': typeof AuthenticatedKreativeRoute
   '/leadovi': typeof AuthenticatedLeadoviRoute
+  '/pipeline': typeof AuthenticatedPipelineRoute
   '/pregled': typeof AuthenticatedPregledRoute
   '/prospekti': typeof AuthenticatedProspektiRoute
   '/zadaci': typeof AuthenticatedZadaciRoute
@@ -129,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
   '/api/prospect/link': typeof ApiProspectLinkRoute
+  '/api/zoho/$action': typeof ApiZohoActionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,6 +153,7 @@ export interface FileRoutesByTo {
   '/klijenti': typeof AuthenticatedKlijentiRoute
   '/kreative': typeof AuthenticatedKreativeRoute
   '/leadovi': typeof AuthenticatedLeadoviRoute
+  '/pipeline': typeof AuthenticatedPipelineRoute
   '/pregled': typeof AuthenticatedPregledRoute
   '/prospekti': typeof AuthenticatedProspektiRoute
   '/zadaci': typeof AuthenticatedZadaciRoute
@@ -147,6 +162,7 @@ export interface FileRoutesByTo {
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
   '/api/prospect/link': typeof ApiProspectLinkRoute
+  '/api/zoho/$action': typeof ApiZohoActionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -159,6 +175,7 @@ export interface FileRoutesById {
   '/_authenticated/klijenti': typeof AuthenticatedKlijentiRoute
   '/_authenticated/kreative': typeof AuthenticatedKreativeRoute
   '/_authenticated/leadovi': typeof AuthenticatedLeadoviRoute
+  '/_authenticated/pipeline': typeof AuthenticatedPipelineRoute
   '/_authenticated/pregled': typeof AuthenticatedPregledRoute
   '/_authenticated/prospekti': typeof AuthenticatedProspektiRoute
   '/_authenticated/zadaci': typeof AuthenticatedZadaciRoute
@@ -167,6 +184,7 @@ export interface FileRoutesById {
   '/api/cron/daily': typeof ApiCronDailyRoute
   '/api/portal/$token': typeof ApiPortalTokenRoute
   '/api/prospect/link': typeof ApiProspectLinkRoute
+  '/api/zoho/$action': typeof ApiZohoActionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -179,6 +197,7 @@ export interface FileRouteTypes {
     | '/klijenti'
     | '/kreative'
     | '/leadovi'
+    | '/pipeline'
     | '/pregled'
     | '/prospekti'
     | '/zadaci'
@@ -187,6 +206,7 @@ export interface FileRouteTypes {
     | '/api/cron/daily'
     | '/api/portal/$token'
     | '/api/prospect/link'
+    | '/api/zoho/$action'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -197,6 +217,7 @@ export interface FileRouteTypes {
     | '/klijenti'
     | '/kreative'
     | '/leadovi'
+    | '/pipeline'
     | '/pregled'
     | '/prospekti'
     | '/zadaci'
@@ -205,6 +226,7 @@ export interface FileRouteTypes {
     | '/api/cron/daily'
     | '/api/portal/$token'
     | '/api/prospect/link'
+    | '/api/zoho/$action'
   id:
     | '__root__'
     | '/'
@@ -216,6 +238,7 @@ export interface FileRouteTypes {
     | '/_authenticated/klijenti'
     | '/_authenticated/kreative'
     | '/_authenticated/leadovi'
+    | '/_authenticated/pipeline'
     | '/_authenticated/pregled'
     | '/_authenticated/prospekti'
     | '/_authenticated/zadaci'
@@ -224,6 +247,7 @@ export interface FileRouteTypes {
     | '/api/cron/daily'
     | '/api/portal/$token'
     | '/api/prospect/link'
+    | '/api/zoho/$action'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -234,6 +258,7 @@ export interface RootRouteChildren {
   ApiCronDailyRoute: typeof ApiCronDailyRoute
   ApiPortalTokenRoute: typeof ApiPortalTokenRoute
   ApiProspectLinkRoute: typeof ApiProspectLinkRoute
+  ApiZohoActionRoute: typeof ApiZohoActionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -301,6 +326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLeadoviRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pipeline': {
+      id: '/_authenticated/pipeline'
+      path: '/pipeline'
+      fullPath: '/pipeline'
+      preLoaderRoute: typeof AuthenticatedPipelineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pregled': {
       id: '/_authenticated/pregled'
       path: '/pregled'
@@ -357,6 +389,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProspectLinkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/zoho/$action': {
+      id: '/api/zoho/$action'
+      path: '/api/zoho/$action'
+      fullPath: '/api/zoho/$action'
+      preLoaderRoute: typeof ApiZohoActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -367,6 +406,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKlijentiRoute: typeof AuthenticatedKlijentiRoute
   AuthenticatedKreativeRoute: typeof AuthenticatedKreativeRoute
   AuthenticatedLeadoviRoute: typeof AuthenticatedLeadoviRoute
+  AuthenticatedPipelineRoute: typeof AuthenticatedPipelineRoute
   AuthenticatedPregledRoute: typeof AuthenticatedPregledRoute
   AuthenticatedProspektiRoute: typeof AuthenticatedProspektiRoute
   AuthenticatedZadaciRoute: typeof AuthenticatedZadaciRoute
@@ -380,6 +420,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKlijentiRoute: AuthenticatedKlijentiRoute,
   AuthenticatedKreativeRoute: AuthenticatedKreativeRoute,
   AuthenticatedLeadoviRoute: AuthenticatedLeadoviRoute,
+  AuthenticatedPipelineRoute: AuthenticatedPipelineRoute,
   AuthenticatedPregledRoute: AuthenticatedPregledRoute,
   AuthenticatedProspektiRoute: AuthenticatedProspektiRoute,
   AuthenticatedZadaciRoute: AuthenticatedZadaciRoute,
@@ -397,6 +438,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCronDailyRoute: ApiCronDailyRoute,
   ApiPortalTokenRoute: ApiPortalTokenRoute,
   ApiProspectLinkRoute: ApiProspectLinkRoute,
+  ApiZohoActionRoute: ApiZohoActionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
