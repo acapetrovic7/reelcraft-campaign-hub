@@ -18,22 +18,25 @@ async function auth(request: Request) {
  * POST /api/zoho/connect     { code } iz Zoho Self Client-a -> čuva refresh token
  * POST /api/zoho/sync        odmah pročita mejlove i osveži pipeline
  * POST /api/zoho/disconnect  briše vezu
+ *
+ * Greška se uvek vraća kao jasan odgovor ({ error }), nikada kao neobrađen 500.
  */
 export const Route = createFileRoute("/api/zoho/$action")({
   server: {
     handlers: {
       GET: async ({ params, request }) => {
         if (params.action !== "status") return fail(404, "Nepoznata akcija.");
-        const a = await auth(request);
-        if (!a) return fail(401, "Niste prijavljeni.");
-        const { data } = await a.db.from("zoho_connections").select("email,dc,last_sync_at,last_error,created_at").eq("user_id", a.userId).maybeSingle();
-        const configured = !!(process.env["ZOHO_CLIENT_ID"] && process.env["ZOHO_CLIENT_SECRET"]);
-        return Response.json({ configured, connected: !!data, ...(data ?? {}) });
+        try {
+          const a = await auth(request);
+          if (!a) return fail(401, "Niste prijavljeni.");
+          const { data } = await a.db.from("zoho_connections").select("email,dc,last_sync_at,last_error,created_at").eq("user_id", a.userId).maybeSingle();
+          const configured = !!(process.env["ZOHO_CLIENT_ID"] && process.env["ZOHO_CLIENT_SECRET"]);
+          return Response.json({ configured, connected: !!data, ...(data ?? {}) });
+        } catch (e) {
+          return fail(500, `Greška: ${e instanceof Error ? e.message : String(e)}`);
+        }
       },
       POST: async ({ params, request }) => {
-        const a = await auth(request);
-        if (!a) return fail(401, "Niste prijavljeni.");
-        const { ZohoError, exchangeCode, mailAccount, syncUser } = await import("@/lib/zoho.server");
         try {
           if (params.action === "connect") {
             const body = (await request.json().catch(() => null)) as { code?: unknown } | null;
@@ -54,14 +57,7 @@ export const Route = createFileRoute("/api/zoho/$action")({
               return fail(400, `Zoho je povezan, ali čitanje mejlova nije uspelo: ${msg}`);
             }
           }
-          if (params.action === "sync") return Response.json({ ok: true, result: await syncUser(a.db, a.userId) });
-          if (params.action === "disconnect") {
-            await a.db.from("zoho_connections").delete().eq("user_id", a.userId);
-            return Response.json({ ok: true });
-          }
-          return fail(404, "Nepoznata akcija.");
         } catch (e) {
-          if (e instanceof ZohoError) return fail(400, e.message);
           return fail(500, `Greška: ${e instanceof Error ? e.message : String(e)}`);
         }
       },

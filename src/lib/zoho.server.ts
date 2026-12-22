@@ -13,6 +13,8 @@ const WINDOW_DAYS = 120;
 const PIPELINE_STAGES = new Set(["prospect", "lead", "contacted", "call", "proposal"]);
 
 export class ZohoError extends Error {}
+/** Zoho server se ne može dostići (mreža, DNS, tajmaut) — nije greška u unosu korisnika. */
+export class ZohoNetworkError extends ZohoError {}
 
 /** fetch koji pri mrežnoj grešci kaže KOJU adresu nije mogao da dohvati i zašto (DNS, timeout…), uz jedan ponovni pokušaj. */
 async function zfetch(url: string, init: RequestInit & { timeoutMs?: number }) {
@@ -74,6 +76,7 @@ export async function exchangeCode(code: string) {
 export async function accessToken(refreshToken: string, dc: string) {
   const { id, secret } = appKeys();
   const r = await tokenRequest(dc, { grant_type: "refresh_token", client_id: id, client_secret: secret, refresh_token: refreshToken });
+  if (r.error === NETWORK) throw new ZohoNetworkError("Zoho server se ne može dostići. Proveri internet i pokušaj ponovo za minut.");
   if (!r.access_token) throw new ZohoError(`Zoho veza ne radi (${r.error ?? "nema tokena"}). Poveži Zoho ponovo.`);
   return r.access_token;
 }
