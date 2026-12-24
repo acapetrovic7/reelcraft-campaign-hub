@@ -25,3 +25,8 @@
 # Creative winners library
 - [x] Add Pobednici view with existing client/type/person filters, hook and reason.
 - [x] Verify winner filtering with tests and signed-in desktop/mobile view; account currently has no Winner records, so populated cards remain unverified with real data.
+
+# Updated VSL packages
+- [x] Replace package labels and pricing with 4 VSL / 675 EUR and 7 VSL / 972 EUR.
+- [x] Update database quotas while preserving Custom agreements and invoices.
+- [x] Verify pricing tests and signed-in package selection on desktop/mobile.

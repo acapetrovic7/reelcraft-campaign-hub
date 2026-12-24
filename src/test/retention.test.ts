@@ -14,10 +14,15 @@ describe("retencija i profitabilnost", () => {
     expect(BASE_FEE).toBe(279);
     expect(STANDARD_PACKAGE_FEES.base).toBe(279);
   });
-  it("VSL ostaje 99 EUR, paketi sa 3 i 5 VSL su 576 i 774 EUR", () => {
+  it("VSL ostaje 99 EUR, paket sa 4 VSL je 675 EUR", () => {
     expect(VSL_PRICE).toBe(99);
-    expect(STANDARD_PACKAGE_FEES.vsl3).toBe(576);
-    expect(STANDARD_PACKAGE_FEES.vsl5).toBe(774);
+    expect(STANDARD_PACKAGE_FEES.vsl3).toBe(675);
+  });
+  it("paket sa 7 VSL je 972 EUR", () => {
+    expect(STANDARD_PACKAGE_FEES.vsl5).toBe(972);
+  });
+  it("Custom zadržava posebno ugovoren broj VSL", () => {
+    expect(clientPackage({ package: "custom", pkg_video: 9 })).toEqual({ label: "Custom", vsl: 9 });
   });
   it("KPI smer: CPA je bolji kad je manji, ROAS kad je veći", () => {
     expect(kpiStatus("CPA", 18, 20)).toBe("ok");
@@ -70,7 +75,8 @@ describe("retencija i profitabilnost", () => {
     expect(winnerCandidate({ result_status: "insufficient", test_spend: 60, test_cpa: 19, test_roas: null }, kpi)).toBe(false);
   });
   it("paket i VSL kvota dolaze iz istog izvora", () => {
-    expect(clientPackage({ package: "vsl5", pkg_video: 5 })).toEqual({ label: "Vođenje + 5 VSL", vsl: 5 });
+    expect(clientPackage({ package: "vsl3", pkg_video: 4 })).toEqual({ label: "Vođenje + 4 VSL", vsl: 4 });
+    expect(clientPackage({ package: "vsl5", pkg_video: 7 })).toEqual({ label: "Vođenje + 7 VSL", vsl: 7 });
     expect(monthlyVsl([
       { client_id: "c", kind: "vsl", production_status: "ready", completed_date: "2026-12-04" },
       { client_id: "c", kind: "vsl", production_status: "ready", completed_date: "2026-11-30" },

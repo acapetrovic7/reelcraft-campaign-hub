@@ -33,8 +33,9 @@ export function calendarItems(events: Event[], tasks: Task[], creatives: Creativ
 /** Paketi agencije: osnovni 279€, svaka VSL kreativa 99€. Izvor istine je clients.package + pkg_video. */
 export const BASE_FEE = 279;
 export const VSL_PRICE = 99;
-export const STANDARD_PACKAGE_FEES = { base: BASE_FEE, vsl3: BASE_FEE + 3 * VSL_PRICE, vsl5: BASE_FEE + 5 * VSL_PRICE };
-const PACKAGE_LABEL: Record<string, string> = { base: "Vođenje reklama", vsl3: "Vođenje + 3 VSL", vsl5: "Vođenje + 5 VSL", custom: "Custom" };
+// Stored package IDs remain stable when the agency changes its offers.
+export const STANDARD_PACKAGE_FEES = { base: BASE_FEE, vsl3: BASE_FEE + 4 * VSL_PRICE, vsl5: BASE_FEE + 7 * VSL_PRICE };
+const PACKAGE_LABEL: Record<string, string> = { base: "Vođenje reklama", vsl3: "Vođenje + 4 VSL", vsl5: "Vođenje + 7 VSL", custom: "Custom" };
 export function clientPackage(client: { package?: string | null; pkg_video?: number | null }) {
   return { label: PACKAGE_LABEL[client.package ?? "custom"] ?? "Custom", vsl: Number(client.pkg_video ?? 0) };
 }

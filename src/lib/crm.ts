@@ -74,8 +74,8 @@ export const money = (n: number | null | undefined, currency = "EUR") =>
 /** Paketi agencije. Izbor standardnog paketa u bazi automatski postavlja cenu i VSL kvotu. */
 export const PACKAGES: Option[] = [
   { value: "base", label: `Osnovni · ${STANDARD_PACKAGE_FEES.base} €` },
-  { value: "vsl3", label: `Osnovni + 3 VSL · ${STANDARD_PACKAGE_FEES.vsl3} €` },
-  { value: "vsl5", label: `Osnovni + 5 VSL · ${STANDARD_PACKAGE_FEES.vsl5} €` },
+  { value: "vsl3", label: `Osnovni + 4 VSL · ${STANDARD_PACKAGE_FEES.vsl3} €` },
+  { value: "vsl5", label: `Osnovni + 7 VSL · ${STANDARD_PACKAGE_FEES.vsl5} €` },
   { value: "custom", label: "Custom" },
 ];
 export const APPROVAL_STATUSES: Option[] = [

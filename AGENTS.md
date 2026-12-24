@@ -9,6 +9,7 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - CRM data: browser client + RLS own-rows policies; generic RecordDialog/field configs in src/lib/fields.ts drive all forms.
+- Keep persisted package IDs stable when offers change; update labels, prices and trigger quotas together to preserve deployed-app and database compatibility.
 - Adapt external visual templates into the existing TanStack routes and Cloud data layer, never replace the runtime or production data for a presentation change.
 - Visual system: light blue gradient backdrop (WorkspaceBackground, pure CSS), white app panel, shared tokens/utilities in styles.css (.app-frame, .app-panel, .soft-card, .segmented, .pill-btn, --ink).
 - Leads and existing clients share CRM records and are separated by stage through agency helpers, preserving relationships when a lead converts.
