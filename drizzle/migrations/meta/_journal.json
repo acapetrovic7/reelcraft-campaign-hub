@@ -99,6 +99,13 @@
       "when": 1797960000001,
       "tag": "0013_zoho_mail_pipeline_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798146832811,
+      "tag": "0014_update_meta_management_package_prices",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { STANDARD_PACKAGE_FEES } from "@/lib/agency";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as unknown as SupabaseClient<any>;
 
@@ -72,9 +73,9 @@ export const money = (n: number | null | undefined, currency = "EUR") =>
 
 /** Paketi agencije. Izbor standardnog paketa u bazi automatski postavlja cenu i VSL kvotu. */
 export const PACKAGES: Option[] = [
-  { value: "base", label: "Osnovni · 249 €" },
-  { value: "vsl3", label: "Osnovni + 3 VSL · 546 €" },
-  { value: "vsl5", label: "Osnovni + 5 VSL · 744 €" },
+  { value: "base", label: `Osnovni · ${STANDARD_PACKAGE_FEES.base} €` },
+  { value: "vsl3", label: `Osnovni + 3 VSL · ${STANDARD_PACKAGE_FEES.vsl3} €` },
+  { value: "vsl5", label: `Osnovni + 5 VSL · ${STANDARD_PACKAGE_FEES.vsl5} €` },
   { value: "custom", label: "Custom" },
 ];
 export const APPROVAL_STATUSES: Option[] = [

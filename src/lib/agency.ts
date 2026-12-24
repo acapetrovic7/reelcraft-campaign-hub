@@ -30,9 +30,10 @@ export function calendarItems(events: Event[], tasks: Task[], creatives: Creativ
     ...leads.filter((c) => c.next_contact_date && !c.archived && !isExistingClient(c.stage) && c.stage !== "lost").map((c): CalendarItem => ({ id: c.id, title: `${c.name} · ${c.next_step || "Kontakt"}`, date: c.next_contact_date ?? "", time: "", kind: "followup", source: "lead", client_id: c.id })),
   ].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 }
-/** Paketi agencije: osnovni 249€, svaka VSL kreativa 99€. Izvor istine je clients.package + pkg_video. */
-export const BASE_FEE = 249;
+/** Paketi agencije: osnovni 279€, svaka VSL kreativa 99€. Izvor istine je clients.package + pkg_video. */
+export const BASE_FEE = 279;
 export const VSL_PRICE = 99;
+export const STANDARD_PACKAGE_FEES = { base: BASE_FEE, vsl3: BASE_FEE + 3 * VSL_PRICE, vsl5: BASE_FEE + 5 * VSL_PRICE };
 const PACKAGE_LABEL: Record<string, string> = { base: "Vođenje reklama", vsl3: "Vođenje + 3 VSL", vsl5: "Vođenje + 5 VSL", custom: "Custom" };
 export function clientPackage(client: { package?: string | null; pkg_video?: number | null }) {
   return { label: PACKAGE_LABEL[client.package ?? "custom"] ?? "Custom", vsl: Number(client.pkg_video ?? 0) };

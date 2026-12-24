@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { clientHealth, kpiStatus, profitability, winnerCandidate } from "@/lib/health";
 import { invoicedByClient, retentionMetrics } from "@/lib/retention";
-import { clientPackage, monthlyVsl } from "@/lib/agency";
+import { BASE_FEE, VSL_PRICE, STANDARD_PACKAGE_FEES, clientPackage, monthlyVsl } from "@/lib/agency";
 
 const client = (over: Record<string, unknown> = {}) => ({
   id: "c", name: "Brend", stage: "active", archived: false, monthly_fee: 546,
@@ -10,6 +10,15 @@ const client = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("retencija i profitabilnost", () => {
+  it("vođenje Meta oglasa košta 279 EUR mesečno", () => {
+    expect(BASE_FEE).toBe(279);
+    expect(STANDARD_PACKAGE_FEES.base).toBe(279);
+  });
+  it("VSL ostaje 99 EUR, paketi sa 3 i 5 VSL su 576 i 774 EUR", () => {
+    expect(VSL_PRICE).toBe(99);
+    expect(STANDARD_PACKAGE_FEES.vsl3).toBe(576);
+    expect(STANDARD_PACKAGE_FEES.vsl5).toBe(774);
+  });
   it("KPI smer: CPA je bolji kad je manji, ROAS kad je veći", () => {
     expect(kpiStatus("CPA", 18, 20)).toBe("ok");
     expect(kpiStatus("CPA", 23, 20)).toBe("below");
